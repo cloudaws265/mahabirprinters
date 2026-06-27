@@ -1,0 +1,18 @@
+{
+  "name": "Mahabir Printers - Order & Account Book",
+  "short_name": "Mahabir Printers",
+  "description": "Order, invoice, payment, material and worker management for Mahabir Printers, Konia Satti, Varanasi",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F5F6F2",
+  "theme_color": "#1B1F3B",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

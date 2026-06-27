@@ -1,0 +1,2071 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#1B1F3B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Mahabir Printers — Order &amp; Account Book</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{
+  --paper:#F5F6F2;
+  --paper-alt:#ECEEE7;
+  --card:#FFFFFF;
+  --ink:#1B1F3B;
+  --ink-soft:#3B3F5C;
+  --stamp:#A8311F;
+  --stamp-soft:#C95A45;
+  --brass:#B8923D;
+  --brass-soft:#E4C77A;
+  --text:#20232B;
+  --muted:#6B6F76;
+  --border:#DDDCD3;
+  --good:#3D7A53;
+  --warn:#B8923D;
+  --bad:#A8311F;
+  --radius:10px;
+  --shadow:0 1px 3px rgba(27,31,59,0.08), 0 1px 2px rgba(27,31,59,0.06);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--paper);
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+.mono{font-family:'JetBrains Mono',monospace;}
+h1,h2,h3,.display{font-family:'Fraunces',serif;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;}
+input,select,textarea{font-family:inherit;font-size:15px;}
+
+/* ---------- LOGIN ---------- */
+#loginScreen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(165deg,var(--ink) 0%, #262B4D 55%, var(--ink) 100%);
+  padding:24px;position:relative;overflow:hidden;
+}
+.login-bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
+.login-star{position:absolute;border-radius:50%;background:#fff;animation:twinkleLogin 3s ease-in-out infinite;}
+@keyframes twinkleLogin{0%,100%{opacity:.1;}50%{opacity:.65;}}
+.figure-aura{animation:auraPulse 4.5s ease-in-out infinite;}
+@keyframes auraPulse{0%,100%{transform:scale(1);opacity:.6;}50%{transform:scale(1.15);opacity:.95;}}
+.flame{transform-origin:50% 85%;animation:flicker 2.1s ease-in-out infinite;}
+@keyframes flicker{
+  0%{transform:scaleY(1) scaleX(1) rotate(0deg);}
+  25%{transform:scaleY(1.1) scaleX(.94) rotate(-3deg);}
+  50%{transform:scaleY(.92) scaleX(1.06) rotate(2deg);}
+  75%{transform:scaleY(1.06) scaleX(.97) rotate(-1.5deg);}
+  100%{transform:scaleY(1) scaleX(1) rotate(0deg);}
+}
+.temple-svg{position:absolute;top:4%;left:50%;transform:translateX(-50%);width:150px;opacity:.92;}
+.temple-flag{transform-origin:103px 16px;animation:flagWave 2.4s ease-in-out infinite;}
+@keyframes flagWave{0%,100%{transform:skewY(0deg);}50%{transform:skewY(6deg);}}
+.side-deity{position:absolute;bottom:4%;width:84px;opacity:.88;animation:loginFloat 4.2s ease-in-out infinite;}
+.side-deity.left{left:3%;}
+.side-deity.right{right:3%;}
+@keyframes loginFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+.login-diya-row{position:absolute;bottom:1.5%;left:50%;transform:translateX(-50%);display:flex;gap:12px;}
+.login-diya-row svg{width:30px;height:30px;}
+.login-card{
+  background:var(--card);border-radius:16px;padding:40px 32px;max-width:380px;width:100%;
+  box-shadow:0 20px 60px rgba(0,0,0,0.35);text-align:center;position:relative;z-index:1;
+}
+.press-mark{
+  width:56px;height:56px;margin:0 auto 14px;border-radius:50%;
+  background:var(--stamp);color:#fff;display:flex;align-items:center;justify-content:center;
+  font-family:'Fraunces',serif;font-weight:700;font-size:22px;
+  box-shadow:0 6px 16px rgba(168,49,31,0.35);
+}
+.login-card h1{font-size:24px;color:var(--ink);margin:4px 0 2px;font-weight:700;}
+.login-card .sub{color:var(--muted);font-size:13px;margin-bottom:24px;letter-spacing:.02em;}
+.login-card input{
+  width:100%;padding:13px 14px;border:1.5px solid var(--border);border-radius:8px;
+  margin-bottom:12px;font-size:15px;background:var(--paper);
+}
+.login-card input:focus{outline:none;border-color:var(--ink);}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:12px 18px;border-radius:8px;font-weight:600;font-size:14.5px;
+  transition:transform .08s ease, opacity .15s ease;
+}
+.btn:active{transform:scale(0.97);}
+.btn-primary{background:var(--ink);color:#fff;width:100%;}
+.btn-primary:hover{opacity:.92;}
+.btn-stamp{background:var(--stamp);color:#fff;}
+.btn-stamp:hover{opacity:.9;}
+.btn-ghost{background:var(--paper-alt);color:var(--ink);}
+.btn-ghost:hover{background:var(--border);}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--ink-soft);}
+.login-err{color:var(--stamp);font-size:13px;margin-top:4px;min-height:18px;}
+
+/* ---------- APP SHELL ---------- */
+#app{display:none;min-height:100vh;}
+header.topbar{
+  background:var(--ink);color:#fff;padding:16px 20px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:30;box-shadow:var(--shadow);
+}
+header.topbar .brand{display:flex;align-items:center;gap:10px;}
+header.topbar .brand .mark{
+  width:34px;height:34px;border-radius:50%;background:var(--stamp);
+  display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-weight:700;font-size:15px;
+}
+header.topbar .brand-text h1{font-size:16px;margin:0;line-height:1.1;}
+header.topbar .brand-text span{font-size:11px;opacity:.7;letter-spacing:.03em;}
+header.topbar .logout{color:#fff;opacity:.75;font-size:13px;}
+header.topbar .logout:hover{opacity:1;}
+
+nav.tabs{
+  display:flex;overflow-x:auto;background:var(--card);border-bottom:1px solid var(--border);
+  position:sticky;top:60px;z-index:29;scrollbar-width:none;
+}
+nav.tabs::-webkit-scrollbar{display:none;}
+nav.tabs button{
+  padding:13px 16px;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap;
+  border-bottom:3px solid transparent;
+}
+nav.tabs button.active{color:var(--ink);border-bottom-color:var(--stamp);}
+
+main{padding:18px;max-width:1100px;margin:0 auto;padding-bottom:60px;}
+.view{display:none;}
+.view.active{display:block;animation:fadein .18s ease;}
+@keyframes fadein{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+/* ---------- DASHBOARD ---------- */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px;}
+.stat-card{
+  background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);
+  border-left:4px solid var(--brass);
+}
+.stat-card.stamp-accent{border-left-color:var(--stamp);}
+.stat-card.ink-accent{border-left-color:var(--ink);}
+.stat-card.good-accent{border-left-color:var(--good);}
+.stat-card .label{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600;}
+.stat-card .value{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;color:var(--ink);margin-top:4px;}
+
+.status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:24px;}
+.status-pill-card{background:var(--card);border-radius:var(--radius);padding:12px 14px;text-align:center;box-shadow:var(--shadow);}
+.status-pill-card .n{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;}
+.status-pill-card .l{font-size:11px;color:var(--muted);margin-top:2px;}
+
+section.block{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:18px;overflow:hidden;}
+.block-head{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.block-head h3{font-size:15px;margin:0;color:var(--ink);font-weight:700;}
+
+.alert-banner{background:#FDEBE5;border-left:4px solid var(--stamp);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);margin-bottom:18px;}
+.alert-head{font-weight:700;color:var(--stamp);font-size:14px;}
+.alert-line{font-size:13.5px;color:var(--ink-soft);margin-top:6px;}
+
+/* ---------- TOOLBAR / TABLES ---------- */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;}
+.toolbar input[type=text], .toolbar select{
+  padding:9px 12px;border:1.5px solid var(--border);border-radius:7px;font-size:13.5px;background:var(--card);
+}
+.spacer{flex:1;}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+thead th{
+  text-align:left;padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;
+  color:var(--muted);border-bottom:1.5px solid var(--border);font-weight:700;background:var(--paper-alt);
+}
+tbody td{padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tbody tr:hover{background:var(--paper-alt);}
+
+.badge{
+  display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;
+  letter-spacing:.02em;text-transform:uppercase;
+}
+.badge.received{background:#EDE6D8;color:var(--brass);}
+.badge.in_production{background:#E3E6F5;color:var(--ink);}
+.badge.ready{background:#FDEBE5;color:var(--stamp);}
+.badge.delivered{background:#E1EFE5;color:var(--good);}
+.badge.cancelled{background:#EFEFEF;color:var(--muted);}
+.due-pill{font-family:'JetBrains Mono',monospace;font-weight:700;}
+.due-pill.zero{color:var(--good);}
+.due-pill.pos{color:var(--stamp);}
+
+.icon-btn{padding:6px 9px;border-radius:6px;color:var(--ink-soft);font-size:12.5px;font-weight:600;}
+.icon-btn:hover{background:var(--paper-alt);}
+
+.empty-row{text-align:center;color:var(--muted);padding:30px;font-size:13.5px;}
+
+/* ---------- MODAL ---------- */
+.modal-backdrop{
+  display:none;position:fixed;inset:0;background:rgba(27,31,59,0.55);z-index:100;
+  align-items:flex-end;justify-content:center;
+}
+.modal-backdrop.show{display:flex;}
+.modal{
+  background:var(--card);border-radius:16px 16px 0 0;width:100%;max-width:520px;max-height:92vh;
+  overflow-y:auto;padding:22px;animation:slideup .2s ease;
+}
+@media(min-width:640px){
+  .modal-backdrop{align-items:center;}
+  .modal{border-radius:16px;margin:20px;}
+}
+@keyframes slideup{from{transform:translateY(30px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.modal h3{margin:0 0 16px;font-size:17px;color:var(--ink);}
+.field{margin-bottom:13px;}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.03em;}
+.field input,.field select,.field textarea{
+  width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;background:var(--paper);
+}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--ink);}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.modal-actions{display:flex;gap:10px;margin-top:18px;}
+.modal-actions .btn{flex:1;}
+.item-row{border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--paper);}
+
+/* ---------- INVOICE / JOB CARD PRINT VIEW ---------- */
+.invoice-sheet{
+  background:#fff;padding:36px;max-width:640px;margin:0 auto;border-radius:8px;
+}
+.invoice-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px double var(--ink);padding-bottom:16px;margin-bottom:18px;}
+.invoice-head h2{margin:0;font-size:22px;color:var(--ink);}
+.invoice-head .addr{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.5;}
+.stamp-box{
+  border:2px dashed var(--stamp);color:var(--stamp);padding:8px 14px;border-radius:6px;
+  font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;transform:rotate(-3deg);
+  text-align:center;white-space:nowrap;animation:stampDownTilt .55s .15s cubic-bezier(.18,1.55,.4,1) both;
+}
+.invoice-meta{display:flex;justify-content:space-between;font-size:13px;margin-bottom:18px;color:var(--ink-soft);}
+table.inv-table{width:100%;border-collapse:collapse;margin-bottom:18px;}
+table.inv-table th{background:var(--paper-alt);text-align:left;padding:9px 10px;font-size:11.5px;text-transform:uppercase;color:var(--muted);}
+table.inv-table td{padding:10px 10px;border-bottom:1px solid var(--border);font-size:13.5px;}
+.inv-totals{margin-left:auto;width:240px;font-size:13.5px;}
+.inv-totals div{display:flex;justify-content:space-between;padding:5px 0;}
+.inv-totals .grand{font-weight:700;font-size:16px;color:var(--ink);border-top:2px solid var(--ink);margin-top:6px;padding-top:8px;}
+.inv-footer{margin-top:26px;font-size:11.5px;color:var(--muted);text-align:center;border-top:1px solid var(--border);padding-top:12px;}
+
+@media print{
+  body *{visibility:hidden;}
+  #printArea, #printArea *{visibility:visible;}
+  #printArea{position:absolute;top:0;left:0;width:100%;}
+  .no-print{display:none !important;}
+}
+
+.fab-add{
+  position:fixed;bottom:22px;right:18px;width:54px;height:54px;border-radius:50%;
+  background:var(--stamp);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 22px rgba(168,49,31,0.4);z-index:40;
+}
+.fab-add:active{transform:scale(0.94);}
+
+.toast{
+  position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;
+  padding:11px 20px;border-radius:8px;font-size:13.5px;z-index:200;opacity:0;transition:opacity .25s ease;
+  box-shadow:0 6px 18px rgba(0,0,0,0.25);
+}
+.toast.show{opacity:1;}
+
+.section-foot{text-align:center;color:var(--muted);font-size:11.5px;padding:24px 0 8px;}
+
+@media(max-width:560px){
+  table thead{display:none;}
+  table, tbody, tr, td{display:block;width:100%;}
+  tbody tr{border:1px solid var(--border);border-radius:10px;margin-bottom:10px;padding:4px 4px;background:var(--card);}
+  tbody td{border-bottom:none;padding:6px 12px;display:flex;justify-content:space-between;gap:10px;}
+  tbody td::before{content:attr(data-label);font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em;}
+  tbody td.no-label::before{display:none;}
+  .field-row{grid-template-columns:1fr;}
+}
+
+/* ================= POLISH: TEXTURE, MOTION, SIGNATURE STAMP ================= */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode:multiply;
+}
+header.topbar, main, #loginScreen{position:relative;z-index:1;}
+
+@keyframes stampDown{
+  0%{transform:scale(2.4) rotate(-16deg);opacity:0;}
+  55%{transform:scale(0.9) rotate(5deg);opacity:1;}
+  75%{transform:scale(1.07) rotate(-2deg);}
+  100%{transform:scale(1) rotate(0deg);}
+}
+@keyframes stampThump{
+  0%{transform:scale(1);}
+  45%{transform:scale(0.86) rotate(-2deg);}
+  100%{transform:scale(1) rotate(0deg);}
+}
+@keyframes stampDownTilt{
+  0%{transform:scale(2.4) rotate(-16deg);opacity:0;}
+  55%{transform:scale(0.9) rotate(5deg);opacity:1;}
+  75%{transform:scale(1.07) rotate(-5deg);}
+  100%{transform:scale(1) rotate(-3deg);}
+}
+@keyframes fadeSlideUp{
+  from{opacity:0;transform:translateY(14px);}
+  to{opacity:1;transform:translateY(0);}
+}
+@keyframes shimmerSweep{
+  0%{background-position:-300px 0;}
+  100%{background-position:300px 0;}
+}
+@keyframes popIn{
+  0%{transform:translateX(-50%) scale(.85);opacity:0;}
+  100%{transform:translateX(-50%) scale(1);opacity:1;}
+}
+@keyframes underlineGlow{
+  from{box-shadow:0 0 0 rgba(168,49,31,0);}
+  to{box-shadow:0 2px 14px rgba(168,49,31,.4);}
+}
+@keyframes floatY{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-5px);}
+}
+@keyframes modalSpring{
+  0%{transform:translateY(46px) scale(.96);opacity:0;}
+  60%{transform:translateY(-4px) scale(1.012);opacity:1;}
+  100%{transform:translateY(0) scale(1);}
+}
+
+.press-mark{ animation: stampDown .68s cubic-bezier(.18,1.55,.4,1) both; }
+header.topbar .brand .mark{ animation: stampDown .7s .08s cubic-bezier(.18,1.55,.4,1) both; }
+
+.badge{ transition: transform .18s ease; display:inline-block; }
+.badge.just-stamped{ animation: stampThump .38s ease; }
+
+.stat-card, .status-pill-card, section.block, .alert-banner{
+  animation: fadeSlideUp .42s ease both;
+  transition: transform .2s ease, box-shadow .22s ease;
+}
+.stat-card:hover, .status-pill-card:hover{ transform:translateY(-3px); box-shadow:0 12px 26px rgba(27,31,59,0.14); }
+.stat-grid .stat-card:nth-child(1){animation-delay:.02s}
+.stat-grid .stat-card:nth-child(2){animation-delay:.08s}
+.stat-grid .stat-card:nth-child(3){animation-delay:.14s}
+.stat-grid .stat-card:nth-child(4){animation-delay:.2s}
+.status-grid .status-pill-card:nth-child(1){animation-delay:.12s}
+.status-grid .status-pill-card:nth-child(2){animation-delay:.18s}
+.status-grid .status-pill-card:nth-child(3){animation-delay:.24s}
+.status-grid .status-pill-card:nth-child(4){animation-delay:.3s}
+
+nav.tabs button{ transition: color .22s ease, border-color .22s ease, transform .15s ease; }
+nav.tabs button:active{ transform:scale(.95); }
+nav.tabs button.active{ animation: underlineGlow .3s ease forwards; }
+
+tbody tr{ transition: background .15s ease, transform .15s ease; }
+tbody tr:hover{ transform:translateX(2px); }
+
+.btn{ position:relative; overflow:hidden; transition:transform .15s ease, box-shadow .2s ease, opacity .15s ease; }
+.btn::after{
+  content:'';position:absolute;inset:0;background:rgba(255,255,255,.28);
+  transform:scale(0);border-radius:50%;opacity:0;transition:transform .45s ease, opacity .6s ease;
+}
+.btn:active::after{ transform:scale(2.6); opacity:1; transition:0s; }
+.btn-stamp:hover{ box-shadow:0 6px 16px rgba(168,49,31,.32); transform:translateY(-1px); }
+.btn-primary:hover{ box-shadow:0 6px 16px rgba(27,31,59,.28); transform:translateY(-1px); }
+
+.fab-add{ animation: floatY 2.8s ease-in-out infinite; }
+.fab-add:hover{ animation-play-state:paused; transform:scale(1.08); }
+.fab-add:active{ transform:scale(0.92); }
+
+.modal{ animation: modalSpring .32s cubic-bezier(.2,1.4,.4,1) both; }
+.modal .field{ animation: fadeSlideUp .3s ease both; }
+
+.skeleton{
+  background:linear-gradient(90deg, var(--paper-alt) 25%, #fff 37%, var(--paper-alt) 63%);
+  background-size:400px 100%;
+  animation:shimmerSweep 1.3s ease-in-out infinite;
+  border-radius:6px; height:14px; display:block;
+}
+
+.toast{ animation: popIn .28s cubic-bezier(.2,1.5,.4,1); }
+
+.login-card{ animation: fadeSlideUp .5s ease both; }
+#loginScreen{ background-size:200% 200%; animation: gradientDrift 9s ease infinite; }
+@keyframes gradientDrift{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+
+.install-btn{
+  display:inline-flex;align-items:center;gap:6px;background:var(--brass);color:var(--ink);
+  padding:8px 14px;border-radius:20px;font-size:12.5px;font-weight:700;
+  box-shadow:0 4px 12px rgba(184,146,61,.4);transition:transform .15s ease, box-shadow .2s ease;
+  animation: floatY 3.2s ease-in-out infinite;
+}
+.install-btn:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 8px 18px rgba(184,146,61,.5);}
+.install-btn:active{transform:scale(.95);}
+
+.ios-install-banner{
+  position:fixed;left:14px;right:14px;bottom:14px;background:var(--ink);color:#fff;
+  border-radius:14px;padding:14px 16px;box-shadow:0 14px 32px rgba(0,0,0,.32);z-index:150;
+  display:flex;align-items:center;gap:12px;animation:fadeSlideUp .4s ease both;max-width:480px;margin:0 auto;
+}
+.ios-install-banner .close-x{margin-left:auto;opacity:.6;font-size:18px;cursor:pointer;}
+.ios-install-banner .close-x:hover{opacity:1;}
+
+@media(prefers-reduced-motion: reduce){
+  *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="loginScreen">
+  <div class="login-bg" id="loginBg" aria-hidden="true">
+    <svg class="temple-svg" viewBox="0 0 200 260">
+      <defs>
+        <linearGradient id="templeStone" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#E9DEC6"/><stop offset="100%" stop-color="#C9BB95"/>
+        </linearGradient>
+        <linearGradient id="templeGold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FCE08A"/><stop offset="100%" stop-color="#B8860B"/>
+        </linearGradient>
+        <radialGradient id="domeGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(242,169,59,.6)"/><stop offset="100%" stop-color="rgba(242,169,59,0)"/>
+        </radialGradient>
+      </defs>
+      <circle cx="100" cy="70" r="70" fill="url(#domeGlow)" class="figure-aura"/>
+      <rect x="40" y="170" width="120" height="70" fill="url(#templeStone)"/>
+      <path d="M55,170 C55,140 60,110 75,85 C85,68 115,68 125,85 C140,110 145,140 145,170 Z" fill="url(#templeStone)"/>
+      <g stroke="#B8A876" stroke-width="2" opacity=".5">
+        <line x1="58" y1="150" x2="142" y2="150"/><line x1="62" y1="130" x2="138" y2="130"/>
+        <line x1="68" y1="110" x2="132" y2="110"/><line x1="78" y1="92" x2="122" y2="92"/>
+      </g>
+      <ellipse cx="100" cy="68" rx="26" ry="10" fill="url(#templeGold)"/>
+      <path d="M76,66 C76,42 124,42 124,66 C124,78 76,78 76,66 Z" fill="url(#templeGold)"/>
+      <rect x="97" y="20" width="6" height="24" fill="url(#templeGold)"/>
+      <circle cx="100" cy="18" r="7" fill="url(#templeGold)"/>
+      <path d="M103,10 L120,16 L103,22 Z" fill="#D9480F" class="temple-flag"/>
+      <path d="M88,240 L88,205 C88,192 112,192 112,205 L112,240 Z" fill="#1B1F3B"/>
+    </svg>
+    <svg class="side-deity left" viewBox="0 0 200 220">
+      <defs>
+        <radialGradient id="auraOrangeL" cx="50%" cy="45%" r="60%"><stop offset="0%" stop-color="rgba(242,169,59,0.5)"/><stop offset="100%" stop-color="rgba(242,169,59,0)"/></radialGradient>
+        <linearGradient id="hanumanBodyL" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F2A93B"/><stop offset="100%" stop-color="#D9480F"/></linearGradient>
+        <radialGradient id="flameGradL" cx="50%" cy="30%" r="70%"><stop offset="0%" stop-color="#FFF3C4"/><stop offset="45%" stop-color="#F2A93B"/><stop offset="100%" stop-color="#D9480F"/></radialGradient>
+      </defs>
+      <ellipse cx="100" cy="120" rx="95" ry="95" fill="url(#auraOrangeL)"/>
+      <path d="M150,185 C185,175 190,130 165,100 C150,82 150,60 165,45" fill="none" stroke="#D9480F" stroke-width="10" stroke-linecap="round"/>
+      <g class="flame" style="transform-origin:165px 45px;"><path d="M165,52 C156,42 158,26 165,12 C172,26 174,42 165,52 Z" fill="url(#flameGradL)"/></g>
+      <g transform="translate(28,118) rotate(-12)"><rect x="-5" y="0" width="10" height="55" rx="5" fill="#B8860B"/><circle cx="0" cy="-10" r="16" fill="#B8860B" stroke="#7A5408" stroke-width="2"/></g>
+      <path d="M48,205 C46,165 38,145 52,122 C62,108 138,108 148,122 C162,145 154,165 152,205 C152,216 132,222 100,222 C68,222 48,216 48,205 Z" fill="url(#hanumanBodyL)"/>
+      <circle cx="62" cy="72" r="15" fill="#F2A766"/><circle cx="138" cy="72" r="15" fill="#F2A766"/>
+      <circle cx="100" cy="78" r="42" fill="#F2A766"/>
+      <ellipse cx="100" cy="98" rx="20" ry="14" fill="#E8956B"/>
+      <path d="M80,72 Q86,78 92,72" fill="none" stroke="#3D1E08" stroke-width="3" stroke-linecap="round"/>
+      <path d="M108,72 Q114,78 120,72" fill="none" stroke="#3D1E08" stroke-width="3" stroke-linecap="round"/>
+      <path d="M90,100 Q100,106 110,100" fill="none" stroke="#3D1E08" stroke-width="2.5" stroke-linecap="round"/>
+      <rect x="98" y="48" width="4" height="16" fill="#D9480F"/><circle cx="100" cy="44" r="4" fill="#D9480F"/>
+      <path d="M68,52 Q100,28 132,52 L124,40 Q100,24 76,40 Z" fill="#B8860B"/><circle cx="100" cy="32" r="6" fill="#D9480F"/>
+    </svg>
+    <svg class="side-deity right" viewBox="0 0 200 220">
+      <defs>
+        <radialGradient id="auraBlueR" cx="50%" cy="45%" r="60%"><stop offset="0%" stop-color="rgba(111,168,201,0.45)"/><stop offset="100%" stop-color="rgba(111,168,201,0)"/></radialGradient>
+        <linearGradient id="shivaBodyR" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C9D6DE"/><stop offset="100%" stop-color="#7C92A8"/></linearGradient>
+      </defs>
+      <ellipse cx="100" cy="120" rx="95" ry="95" fill="url(#auraBlueR)"/>
+      <g transform="translate(168,60)">
+        <rect x="-3" y="0" width="6" height="130" fill="#A9B6BE"/>
+        <path d="M-3,0 C-20,-10 -22,-30 -10,-40 C-10,-26 -6,-14 -3,0 Z" fill="#A9B6BE"/>
+        <path d="M3,0 C20,-10 22,-30 10,-40 C10,-26 6,-14 3,0 Z" fill="#A9B6BE"/>
+        <path d="M-1,-6 C-1,-26 -1,-34 0,-46 C1,-34 1,-26 1,-6 Z" fill="#A9B6BE"/>
+      </g>
+      <path d="M48,205 C46,165 38,145 52,122 C62,108 138,108 148,122 C162,145 154,165 152,205 C152,216 132,222 100,222 C68,222 48,216 48,205 Z" fill="url(#shivaBodyR)"/>
+      <circle cx="100" cy="78" r="42" fill="#D7E2E8"/>
+      <path d="M76,46 C80,26 120,26 124,46 C112,38 88,38 76,46 Z" fill="#9FAAA0"/><circle cx="100" cy="30" r="9" fill="#9FAAA0"/>
+      <path d="M112,26 C118,20 118,14 112,10 C120,12 124,20 118,28 Z" fill="#F4F0E6"/>
+      <path d="M94,58 Q100,54 106,58" fill="none" stroke="#D9480F" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M82,74 Q88,80 94,74" fill="none" stroke="#2B3A45" stroke-width="3" stroke-linecap="round"/>
+      <path d="M106,74 Q112,80 118,74" fill="none" stroke="#2B3A45" stroke-width="3" stroke-linecap="round"/>
+      <path d="M90,98 Q100,104 110,98" fill="none" stroke="#2B3A45" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <div class="login-diya-row">
+      <svg viewBox="0 0 120 120"><defs><radialGradient id="lfg1" cx="50%" cy="30%" r="70%"><stop offset="0%" stop-color="#FFF3C4"/><stop offset="45%" stop-color="#F2A93B"/><stop offset="100%" stop-color="#D9480F"/></radialGradient></defs><ellipse cx="60" cy="76" rx="48" ry="10" fill="#B8860B"/><g class="flame"><path d="M60,68 C46,55 48,32 60,12 C72,32 74,55 60,68 Z" fill="url(#lfg1)"/></g></svg>
+      <svg viewBox="0 0 120 120"><defs><radialGradient id="lfg2" cx="50%" cy="30%" r="70%"><stop offset="0%" stop-color="#FFF3C4"/><stop offset="45%" stop-color="#F2A93B"/><stop offset="100%" stop-color="#D9480F"/></radialGradient></defs><ellipse cx="60" cy="76" rx="48" ry="10" fill="#B8860B"/><g class="flame" style="animation-delay:.3s;"><path d="M60,68 C46,55 48,32 60,12 C72,32 74,55 60,68 Z" fill="url(#lfg2)"/></g></svg>
+      <svg viewBox="0 0 120 120"><defs><radialGradient id="lfg3" cx="50%" cy="30%" r="70%"><stop offset="0%" stop-color="#FFF3C4"/><stop offset="45%" stop-color="#F2A93B"/><stop offset="100%" stop-color="#D9480F"/></radialGradient></defs><ellipse cx="60" cy="76" rx="48" ry="10" fill="#B8860B"/><g class="flame" style="animation-delay:.6s;"><path d="M60,68 C46,55 48,32 60,12 C72,32 74,55 60,68 Z" fill="url(#lfg3)"/></g></svg>
+    </div>
+  </div>
+  <div class="login-card">
+    <div class="press-mark">MP</div>
+    <h1>Mahabir Printers</h1>
+    <div class="sub">Konia Satti, Varanasi — Order &amp; Account Book</div>
+    <input type="password" id="loginPwd" placeholder="Admin password" autocomplete="off">
+    <button class="btn btn-primary" onclick="doLogin()">Login</button>
+    <div class="login-err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark">MP</div>
+      <div class="brand-text">
+        <h1>Mahabir Printers</h1>
+        <span>Order &amp; Account Book</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="icon-btn" style="background:rgba(255,255,255,.12);color:#fff;font-size:16px;" onclick="openGlobalSearch()">🔍</button>
+      <button class="install-btn" id="installBtn" style="display:none;" onclick="triggerInstall()">⬇ Install App</button>
+      <button class="logout" onclick="doLogout()">Logout</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabsNav">
+    <button data-tab="dashboard" class="active">Dashboard</button>
+    <button data-tab="orders">Orders</button>
+    <button data-tab="invoices">Invoices</button>
+    <button data-tab="payments">Payments</button>
+    <button data-tab="vendors">Vendors</button>
+    <button data-tab="ledger">Ledger</button>
+    <button data-tab="materials">Material</button>
+    <button data-tab="stock">Stock</button>
+    <button data-tab="workers">Workers</button>
+    <button data-tab="workerpay">Worker Payments</button>
+    <button data-tab="reports">Reports</button>
+  </nav>
+
+  <main>
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <div class="toolbar">
+        <div class="spacer"></div>
+        <button class="btn btn-outline" onclick="speakDashboardSummary()">🔊 Sunaiye</button>
+        <button class="btn btn-outline" onclick="enableNotifications()">🔔 Reminders</button>
+        <button class="btn btn-outline" onclick="downloadBackup()">💾 Backup</button>
+        <button class="btn btn-outline" onclick="exportToExcel()">⬇ Export Excel</button>
+      </div>
+      <div class="alert-banner" id="overdueAlert" style="display:none;"></div>
+      <div class="stat-grid">
+        <div class="stat-card stamp-accent"><div class="label">Total Pending Dues</div><div class="value mono" id="statDue">₹0</div></div>
+        <div class="stat-card good-accent"><div class="label">This Month Received</div><div class="value mono" id="statIncome">₹0</div></div>
+        <div class="stat-card ink-accent"><div class="label">This Month Expense</div><div class="value mono" id="statExpense">₹0</div></div>
+        <div class="stat-card"><div class="label">Net This Month</div><div class="value mono" id="statNet">₹0</div></div>
+      </div>
+      <div class="status-grid">
+        <div class="status-pill-card"><div class="n mono" id="cnt-received">0</div><div class="l">Received</div></div>
+        <div class="status-pill-card"><div class="n mono" id="cnt-in_production">0</div><div class="l">In Production</div></div>
+        <div class="status-pill-card"><div class="n mono" id="cnt-ready">0</div><div class="l">Ready</div></div>
+        <div class="status-pill-card"><div class="n mono" id="cnt-delivered">0</div><div class="l">Delivered</div></div>
+      </div>
+      <section class="block">
+        <div class="block-head"><h3>Recent Orders</h3><button class="icon-btn" onclick="switchTab('orders')">View all →</button></div>
+        <table><tbody id="dashRecentOrders"></tbody></table>
+      </section>
+      <section class="block">
+        <div class="block-head"><h3>Top Pending Dues</h3><button class="icon-btn" onclick="switchTab('ledger')">View all →</button></div>
+        <table><tbody id="dashTopDues"></tbody></table>
+      </section>
+    </div>
+
+    <!-- ORDERS -->
+    <div class="view" id="view-orders">
+      <div class="toolbar">
+        <input type="text" id="orderSearch" placeholder="Search order / vendor / item..." oninput="renderOrders()">
+        <select id="orderStatusFilter" onchange="renderOrders()">
+          <option value="">All status</option>
+          <option value="received">Received</option>
+          <option value="in_production">In Production</option>
+          <option value="ready">Ready</option>
+          <option value="delivered">Delivered</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+        <div class="spacer"></div>
+        <button class="btn btn-stamp" onclick="openOrderModal()">+ New Order</button>
+      </div>
+      <section class="block"><table><thead><tr>
+        <th>Order No</th><th>Vendor</th><th>Items</th><th>Total</th><th>Profit</th><th>Status</th><th>Date</th><th></th>
+      </tr></thead><tbody id="ordersTable"></tbody></table></section>
+    </div>
+
+    <!-- INVOICES -->
+    <div class="view" id="view-invoices">
+      <div class="toolbar">
+        <input type="text" id="invSearch" placeholder="Search invoice / vendor..." oninput="renderInvoices()">
+        <div class="spacer"></div>
+      </div>
+      <section class="block"><table><thead><tr>
+        <th>Invoice No</th><th>Vendor</th><th>Order</th><th>GST</th><th>Total</th><th>Paid</th><th>Due</th><th></th>
+      </tr></thead><tbody id="invoicesTable"></tbody></table></section>
+    </div>
+
+    <!-- PAYMENTS -->
+    <div class="view" id="view-payments">
+      <div class="toolbar">
+        <div class="spacer"></div>
+        <button class="btn btn-stamp" onclick="openPaymentModal()">+ Record Payment</button>
+      </div>
+      <section class="block"><table><thead><tr>
+        <th>Date</th><th>Order</th><th>Vendor</th><th>Type</th><th>Mode</th><th>Amount</th><th></th>
+      </tr></thead><tbody id="paymentsTable"></tbody></table></section>
+    </div>
+
+    <!-- VENDORS -->
+    <div class="view" id="view-vendors">
+      <div class="toolbar">
+        <input type="text" id="vendorSearch" placeholder="Search vendor..." oninput="renderVendors()">
+        <div class="spacer"></div>
+        <button class="btn btn-stamp" onclick="openVendorModal()">+ Add Vendor</button>
+      </div>
+      <section class="block"><table><thead><tr>
+        <th>Name</th><th>Mobile</th><th>Address</th><th></th>
+      </tr></thead><tbody id="vendorsTable"></tbody></table></section>
+    </div>
+
+    <!-- LEDGER -->
+    <div class="view" id="view-ledger">
+      <div class="toolbar">
+        <select id="ledgerVendorSelect" onchange="renderLedger()"></select>
+        <div class="spacer"></div>
+        <button class="btn btn-outline" onclick="openReminderCenter()">📋 Reminder Center</button>
+      </div>
+      <div id="ledgerContent"></div>
+    </div>
+
+    <!-- MATERIALS -->
+    <div class="view" id="view-materials">
+      <div class="toolbar">
+        <div class="spacer"></div>
+        <button class="btn btn-stamp" onclick="openMaterialModal()">+ Add Purchase</button>
+      </div>
+      <section class="block"><table><thead><tr>
+        <th>Date</th><th>Item</th><th>Supplier</th><th>Linked Order</th><th>Amount</th><th></th>
+      </tr></thead><tbody id="materialsTable"></tbody></table></section>
+    </div>
+
+    <!-- STOCK -->
+    <div class="view" id="view-stock">
+      <div class="toolbar">
+        <div class="spacer"></div>
+        <button class="btn btn-stamp" onclick="openStockModal()">+ Track New Item</button>
+      </div>
+      <section class="block"><table><thead><tr>
+        <th>Item</th><th>Current Qty</th><th>Low Threshold</th><th>Status</th><th></th>
+      </tr></thead><tbody id="stockTable"></tbody></table></section>
+    </div>
+
+    <!-- WORKERS -->
+    <div class="view" id="view-workers">
+      <div class="toolbar">
+        <div class="spacer"></div>
+        <button class="btn btn-stamp" onclick="openWorkerModal()">+ Add Worker</button>
+      </div>
+      <section class="block"><table><thead><tr>
+        <th>Name</th><th>Mobile</th><th>Rate Type</th><th>Rate</th><th></th>
+      </tr></thead><tbody id="workersTable"></tbody></table></section>
+    </div>
+
+    <!-- WORKER PAYMENTS -->
+    <div class="view" id="view-workerpay">
+      <div class="toolbar">
+        <div class="spacer"></div>
+        <button class="btn btn-stamp" onclick="openWorkerPayModal()">+ Pay Worker</button>
+      </div>
+      <section class="block"><table><thead><tr>
+        <th>Date</th><th>Worker</th><th>Type</th><th>Linked Order</th><th>Amount</th><th></th>
+      </tr></thead><tbody id="workerPayTable"></tbody></table></section>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="view" id="view-reports">
+      <div class="toolbar">
+        <select id="reportMode" onchange="renderReports()">
+          <option value="month">Month-wise</option>
+          <option value="fy">Financial Year</option>
+        </select>
+        <select id="reportMonth" onchange="renderReports()"></select>
+        <select id="reportFY" onchange="renderReports()" style="display:none;"></select>
+        <div class="spacer"></div>
+        <button class="btn btn-outline" onclick="exportReportExcel()">⬇ Export</button>
+      </div>
+      <div id="reportContent"></div>
+    </div>
+
+    <div class="section-foot">Mahabir Printers · Konia Satti, Varanasi — internal use only</div>
+  </main>
+</div>
+
+<!-- ============ MODALS ============ -->
+<div class="modal-backdrop" id="modalBackdrop"><div class="modal" id="modalBody"></div></div>
+
+<!-- Hidden print area for invoice / job card -->
+<div id="printArea" style="display:none;"></div>
+
+<div class="toast" id="toast"></div>
+<div class="ios-install-banner" id="iosInstallBanner" style="display:none;">
+  <span style="font-size:22px;">📲</span>
+  <div style="font-size:13px;line-height:1.4;">App install karne ke liye: niche Share button dabayein → <strong>"Add to Home Screen"</strong> select karein.</div>
+  <span class="close-x" onclick="document.getElementById('iosInstallBanner').style.display='none'">✕</span>
+</div>
+
+<script>
+/* ================= CONFIG ================= */
+const SUPABASE_URL = 'https://rudhtqmticrfjqbunzmm.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ1ZGh0cW10aWNyZmpxYnVuem1tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI1NjkxNTUsImV4cCI6MjA5ODE0NTE1NX0.ez830nI6faq1YYnvhAS0NcmYRuNRT2DDlcbwaJrB6L0';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+/* ================= STATE ================= */
+let DB = { vendors:[], workers:[], orders:[], orderItems:[], invoices:[], payments:[], materials:[], workerPayments:[], stockItems:[] };
+
+/* ================= HELPERS ================= */
+function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function rupee(n){ return '₹' + (Number(n)||0).toLocaleString('en-IN', {maximumFractionDigits:2}); }
+function fmtDate(d){ if(!d) return '—'; const dt=new Date(d); return dt.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}); }
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function vendorName(id){ const v = DB.vendors.find(x=>x.id===id); return v ? v.name : '—'; }
+function workerName(id){ const w = DB.workers.find(x=>x.id===id); return w ? w.name : '—'; }
+function statusLabel(s){ return ({received:'Received',in_production:'In Production',ready:'Ready',delivered:'Delivered',cancelled:'Cancelled'})[s] || s; }
+function statusLabelHindi(s){ return ({received:'प्राप्त हुआ है',in_production:'प्रोडक्शन में है',ready:'तैयार है',delivered:'डिलीवर हो गया है',cancelled:'रद्द हो गया है'})[s] || s; }
+function speak(text){
+  if(!('speechSynthesis' in window)){ toast('Yeh device voice support nahi karta'); return; }
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'hi-IN';
+  utter.rate = 0.92;
+  utter.pitch = 1;
+  const voices = window.speechSynthesis.getVoices();
+  const hindiVoice = voices.find(v=>v.lang==='hi-IN') || voices.find(v=>v.lang && v.lang.startsWith('hi'));
+  if(hindiVoice) utter.voice = hindiVoice;
+  window.speechSynthesis.speak(utter);
+}
+function stopSpeak(){ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+function numHi(n){ return Math.round(Number(n)||0).toLocaleString('en-IN'); }
+function itemsForOrder(orderId){ return DB.orderItems.filter(it=>it.order_id===orderId).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)); }
+function itemsSummary(orderId){
+  const items = itemsForOrder(orderId);
+  if(!items.length) return '—';
+  return items.length===1 ? esc(items[0].item_description) : esc(items[0].item_description)+' +'+(items.length-1)+' more';
+}
+function invoiceForOrder(orderId){ return DB.invoices.find(i=>i.order_id===orderId); }
+function paidForOrder(orderId){
+  const inv = invoiceForOrder(orderId);
+  return DB.payments.filter(p => p.order_id===orderId || (inv && p.invoice_id===inv.id)).reduce((s,p)=>s+Number(p.amount),0);
+}
+function paidForInvoice(invId){
+  const inv = DB.invoices.find(i=>i.id===invId);
+  return inv ? paidForOrder(inv.order_id) : 0;
+}
+function dueForOrder(order){
+  const inv = invoiceForOrder(order.id);
+  const total = inv ? Number(inv.total_amount) : Number(order.total_amount);
+  const paid = paidForOrder(order.id);
+  return { total, paid, due: total-paid, invoice: inv };
+}
+function computeOrderProfit(order){
+  const inv = invoiceForOrder(order.id);
+  if(!inv) return null;
+  const matCost = DB.materials.filter(m=>m.order_id===order.id).reduce((s,m)=>s+Number(m.amount),0);
+  const workCost = DB.workerPayments.filter(w=>w.order_id===order.id).reduce((s,w)=>s+Number(w.amount),0);
+  return Number(inv.total_amount) - matCost - workCost;
+}
+function getOverdueOrders(){
+  const today = todayStr();
+  return DB.orders.filter(o=> o.due_date && o.due_date < today && !['delivered','cancelled'].includes(o.status));
+}
+function getOverduePaymentInvoices(){
+  const today = new Date();
+  return DB.invoices.filter(inv=>{
+    const order = DB.orders.find(o=>o.id===inv.order_id);
+    if(order && order.status==='cancelled') return false;
+    const due = Number(inv.total_amount) - paidForOrder(inv.order_id);
+    if(due<=0.01) return false;
+    const days = (today-new Date(inv.invoice_date))/(1000*60*60*24);
+    return days>7;
+  });
+}
+function getVendorDuesSorted(){
+  return DB.vendors.map(v=>{
+    const orders = DB.orders.filter(o=>o.vendor_id===v.id && o.status!=='cancelled');
+    let totalBusiness=0, totalPaid=0;
+    orders.forEach(o=>{ const d=dueForOrder(o); totalBusiness+=d.total; totalPaid+=d.paid; });
+    return { v, totalBusiness, totalPaid, due: totalBusiness-totalPaid };
+  }).filter(x=>x.totalBusiness>0).sort((a,b)=>b.due-a.due);
+}
+
+/* ================= AUTH ================= */
+function doLogin(){
+  const pwd = document.getElementById('loginPwd').value;
+  if(!pwd){ return; }
+  sb.rpc('verify_mp_admin_password', { input_password: pwd }).then(({data,error})=>{
+    if(error){ document.getElementById('loginErr').textContent = 'Connection error: '+error.message; return; }
+    if(data === true){
+      sessionStorage.setItem('mp_auth','1');
+      showApp();
+    } else {
+      document.getElementById('loginErr').textContent = 'Galat password. Dobara try karein.';
+    }
+  });
+}
+function doLogout(){
+  sessionStorage.removeItem('mp_auth');
+  document.getElementById('app').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('loginPwd').value='';
+}
+function showApp(){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').style.display='block';
+  loadAll();
+}
+document.getElementById('loginPwd').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+if(sessionStorage.getItem('mp_auth')==='1'){ showApp(); }
+
+/* ================= PWA INSTALL ================= */
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e)=>{
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const btn = document.getElementById('installBtn');
+  if(btn) btn.style.display='inline-flex';
+});
+window.addEventListener('appinstalled', ()=>{
+  const btn = document.getElementById('installBtn');
+  if(btn) btn.style.display='none';
+  deferredInstallPrompt = null;
+  toast('App install ho gaya! 🎉');
+});
+function triggerInstall(){
+  if(deferredInstallPrompt){
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then(()=>{
+      deferredInstallPrompt = null;
+      document.getElementById('installBtn').style.display='none';
+    });
+  }
+}
+(function(){
+  const ua = navigator.userAgent.toLowerCase();
+  const isIOS = /iphone|ipad|ipod/.test(ua);
+  const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  if(isIOS && !isStandalone){
+    setTimeout(()=>{ const b = document.getElementById('iosInstallBanner'); if(b) b.style.display='flex'; }, 2000);
+  }
+})();
+
+/* ================= LOGIN BACKGROUND STARS ================= */
+(function(){
+  const bg = document.getElementById('loginBg');
+  if(!bg) return;
+  for(let i=0;i<22;i++){
+    const s = document.createElement('div');
+    s.className = 'login-star';
+    const size = 2 + Math.random()*3;
+    s.style.width = size+'px'; s.style.height = size+'px';
+    s.style.left = (Math.random()*100)+'%'; s.style.top = (Math.random()*70)+'%';
+    s.style.animationDelay = (Math.random()*3)+'s';
+    s.style.animationDuration = (2+Math.random()*2)+'s';
+    bg.appendChild(s);
+  }
+})();
+
+/* ================= COUNT-UP ANIMATION ================= */
+function animateValue(el, start, end, duration){
+  if(!el) return;
+  duration = duration || 700;
+  const t0 = performance.now();
+  function step(ts){
+    const p = Math.min((ts-t0)/duration, 1);
+    const eased = 1 - Math.pow(1-p, 3);
+    const cur = start + (end-start)*eased;
+    el.textContent = '₹' + Math.round(cur).toLocaleString('en-IN');
+    if(p<1) requestAnimationFrame(step);
+    else el.textContent = '₹' + Math.round(end).toLocaleString('en-IN');
+  }
+  requestAnimationFrame(step);
+}
+
+/* ================= TABS ================= */
+document.getElementById('tabsNav').addEventListener('click', e=>{
+  const btn = e.target.closest('button[data-tab]');
+  if(!btn) return;
+  switchTab(btn.dataset.tab);
+});
+function switchTab(tab){
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active', v.id==='view-'+tab));
+  window.scrollTo(0,0);
+}
+
+/* ================= TOAST ================= */
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* ================= SKELETON LOADER ================= */
+function showSkeletons(){
+  ['statDue','statIncome','statExpense','statNet'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.innerHTML = '<span class="skeleton" style="width:80px;display:inline-block;"></span>';
+  });
+  const skelRow = ()=> `<tr class="skeleton-row"><td><span class="skeleton" style="width:90%"></span></td></tr>`;
+  const r1 = document.getElementById('dashRecentOrders');
+  const r2 = document.getElementById('dashTopDues');
+  if(r1) r1.innerHTML = Array.from({length:3}).map(skelRow).join('');
+  if(r2) r2.innerHTML = Array.from({length:3}).map(skelRow).join('');
+}
+
+/* ================= LOAD ALL DATA ================= */
+async function loadAll(){
+  showSkeletons();
+  const [v,w,o,oi,i,p,m,wp,st] = await Promise.all([
+    sb.from('mp_vendors').select('*').order('name'),
+    sb.from('mp_workers').select('*').order('name'),
+    sb.from('mp_orders').select('*').order('created_at',{ascending:false}),
+    sb.from('mp_order_items').select('*').order('sort_order'),
+    sb.from('mp_invoices').select('*').order('created_at',{ascending:false}),
+    sb.from('mp_payments').select('*').order('payment_date',{ascending:false}),
+    sb.from('mp_materials').select('*').order('purchase_date',{ascending:false}),
+    sb.from('mp_worker_payments').select('*').order('payment_date',{ascending:false}),
+    sb.from('mp_stock_items').select('*').order('item_name'),
+  ]);
+  DB.vendors = v.data || [];
+  DB.workers = w.data || [];
+  DB.orders = o.data || [];
+  DB.orderItems = oi.data || [];
+  DB.invoices = i.data || [];
+  DB.payments = p.data || [];
+  DB.materials = m.data || [];
+  DB.workerPayments = wp.data || [];
+  DB.stockItems = st.data || [];
+  renderDashboard();
+  renderOrders();
+  renderInvoices();
+  renderPayments();
+  renderVendors();
+  fillLedgerVendorSelect();
+  renderLedger();
+  renderMaterials();
+  renderWorkers();
+  renderWorkerPayments();
+  renderStock();
+  fillReportSelectors();
+  renderReports();
+  checkAndNotify();
+}
+
+/* ================= DASHBOARD ================= */
+function renderOverdueAlerts(){
+  const box = document.getElementById('overdueAlert');
+  const overdueOrders = getOverdueOrders();
+  const overdueInvoices = getOverduePaymentInvoices();
+  if(!overdueOrders.length && !overdueInvoices.length){ box.style.display='none'; return; }
+  box.style.display='block';
+  box.innerHTML = `
+    <div class="alert-head">⚠️ Dhyan Dein</div>
+    ${overdueOrders.length?`<div class="alert-line">${overdueOrders.length} order(s) due date paar kar gaye hain. <button class="icon-btn" onclick="switchTab('orders')">Dekhein →</button></div>`:''}
+    ${overdueInvoices.length?`<div class="alert-line">${overdueInvoices.length} invoice(s) ka payment 7+ din se pending hai. <button class="icon-btn" onclick="switchTab('invoices')">Dekhein →</button></div>`:''}
+  `;
+}
+function renderDashboard(){
+  renderOverdueAlerts();
+  const now = new Date();
+  const ym = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+
+  let totalDue = 0;
+  DB.orders.filter(o=>o.status!=='cancelled').forEach(o=>{ totalDue += dueForOrder(o).due; });
+  animateValue(document.getElementById('statDue'), 0, totalDue);
+
+  const monthIncome = DB.payments.filter(p=>p.payment_date && p.payment_date.startsWith(ym)).reduce((s,p)=>s+Number(p.amount),0);
+  animateValue(document.getElementById('statIncome'), 0, monthIncome);
+
+  const matExpense = DB.materials.filter(m=>m.purchase_date && m.purchase_date.startsWith(ym)).reduce((s,m)=>s+Number(m.amount),0);
+  const workExpense = DB.workerPayments.filter(w=>w.payment_date && w.payment_date.startsWith(ym)).reduce((s,w)=>s+Number(w.amount),0);
+  const totalExpense = matExpense+workExpense;
+  animateValue(document.getElementById('statExpense'), 0, totalExpense);
+  animateValue(document.getElementById('statNet'), 0, monthIncome-totalExpense);
+
+  ['received','in_production','ready','delivered'].forEach(s=>{
+    document.getElementById('cnt-'+s).textContent = DB.orders.filter(o=>o.status===s).length;
+  });
+
+  const recent = DB.orders.slice(0,6);
+  document.getElementById('dashRecentOrders').innerHTML = recent.length ? recent.map(o=>`
+    <tr><td data-label="Order">${o.order_no}</td><td data-label="Items" class="no-label">${itemsSummary(o.id)}</td>
+    <td data-label="Status"><span class="badge ${o.status}">${statusLabel(o.status)}</span></td></tr>
+  `).join('') : '<tr><td class="empty-row">Koi order nahi</td></tr>';
+
+  const withDue = getVendorDuesSorted().slice(0,6);
+  document.getElementById('dashTopDues').innerHTML = withDue.length ? withDue.map(x=>`
+    <tr><td data-label="Vendor">${esc(x.v.name)}</td>
+    <td data-label="Due"><span class="due-pill pos mono">${rupee(x.due)}</span></td></tr>
+  `).join('') : '<tr><td class="empty-row">Koi pending due nahi 🎉</td></tr>';
+}
+function speakDashboardSummary(){
+  const now = new Date();
+  const ym = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  let totalDue = 0;
+  DB.orders.filter(o=>o.status!=='cancelled').forEach(o=>{ totalDue += dueForOrder(o).due; });
+  const monthIncome = DB.payments.filter(p=>p.payment_date && p.payment_date.startsWith(ym)).reduce((s,p)=>s+Number(p.amount),0);
+  const matExpense = DB.materials.filter(m=>m.purchase_date && m.purchase_date.startsWith(ym)).reduce((s,m)=>s+Number(m.amount),0);
+  const workExpense = DB.workerPayments.filter(w=>w.payment_date && w.payment_date.startsWith(ym)).reduce((s,w)=>s+Number(w.amount),0);
+  const received = DB.orders.filter(o=>o.status==='received').length;
+  const inProd = DB.orders.filter(o=>o.status==='in_production').length;
+  const ready = DB.orders.filter(o=>o.status==='ready').length;
+  const delivered = DB.orders.filter(o=>o.status==='delivered').length;
+  const overdueOrders = getOverdueOrders().length;
+  const overdueInv = getOverduePaymentInvoices().length;
+  let text = `नमस्ते। आज की रिपोर्ट सुनिए। `;
+  text += `कुल बकाया राशि ${numHi(totalDue)} रुपये है। `;
+  text += `इस महीने ${numHi(monthIncome)} रुपये प्राप्त हुए, और ${numHi(matExpense+workExpense)} रुपये खर्च हुए। `;
+  text += `${received} ऑर्डर प्राप्त हुए हैं, ${inProd} प्रोडक्शन में हैं, ${ready} तैयार हैं, और ${delivered} डिलीवर हो चुके हैं। `;
+  if(overdueOrders>0) text += `${overdueOrders} ऑर्डर डिलीवरी डेट पार कर चुके हैं, ध्यान दें। `;
+  if(overdueInv>0) text += `${overdueInv} बिल का पेमेंट सात दिन से ज़्यादा समय से बकाया है। `;
+  speak(text);
+}
+
+/* ================= ORDERS ================= */
+function renderOrders(){
+  const search = (document.getElementById('orderSearch').value||'').toLowerCase();
+  const statusFilter = document.getElementById('orderStatusFilter').value;
+  let rows = DB.orders.filter(o=>{
+    const matchSearch = !search || (o.order_no+' '+itemsForOrder(o.id).map(i=>i.item_description).join(' ')+' '+vendorName(o.vendor_id)).toLowerCase().includes(search);
+    const matchStatus = !statusFilter || o.status===statusFilter;
+    return matchSearch && matchStatus;
+  });
+  document.getElementById('ordersTable').innerHTML = rows.length ? rows.map(o=>{
+    const profit = computeOrderProfit(o);
+    return `<tr>
+      <td data-label="Order No" class="mono">${o.order_no} ${o.proof_url?`<a href="${esc(o.proof_url)}" target="_blank" title="Design proof dekhein">📷</a>`:''}</td>
+      <td data-label="Vendor">${esc(vendorName(o.vendor_id))}</td>
+      <td data-label="Items">${itemsSummary(o.id)}</td>
+      <td data-label="Total" class="mono">${rupee(o.total_amount)}</td>
+      <td data-label="Profit">${profit===null?'—':`<span class="mono" style="color:${profit>=0?'var(--good)':'var(--stamp)'};font-weight:700;">${rupee(profit)}</span>`}</td>
+      <td data-label="Status">
+        <select onchange="updateOrderStatus('${o.id}', this.value)" style="border:none;background:transparent;font-size:12px;font-weight:700;">
+          ${['received','in_production','ready','delivered','cancelled'].map(s=>`<option value="${s}" ${s===o.status?'selected':''}>${statusLabel(s)}</option>`).join('')}
+        </select>
+      </td>
+      <td data-label="Date">${fmtDate(o.order_date)}</td>
+      <td class="no-label">
+        <button class="icon-btn" onclick="speakOrder('${o.id}')">🔊</button>
+        <button class="icon-btn" onclick="openOrderModal('${o.id}')">Edit</button>
+        <button class="icon-btn" onclick="printJobCard('${o.id}')">Job Card</button>
+        ${!invoiceForOrder(o.id) ? `<button class="icon-btn" onclick="makeInvoiceFromOrder('${o.id}')">Invoice</button>` : `<button class="icon-btn" onclick="printInvoice('${invoiceForOrder(o.id).id}')">View Inv</button>`}
+        <button class="icon-btn" style="color:var(--stamp);" onclick="deleteOrder('${o.id}')">Delete</button>
+      </td>
+    </tr>`;
+  }).join('') : '<tr><td class="empty-row">Koi order nahi mila</td></tr>';
+}
+
+function speakOrder(orderId){
+  const order = DB.orders.find(o=>o.id===orderId);
+  if(!order) return;
+  const items = itemsForOrder(orderId);
+  const itemNames = items.map(i=>i.item_description).join(', ');
+  const d = dueForOrder(order);
+  let text = `ऑर्डर नंबर ${order.order_no}। वेंडर ${vendorName(order.vendor_id)}। आइटम: ${itemNames || 'कोई आइटम नहीं'}। कुल राशि ${numHi(order.total_amount)} रुपये। स्टेटस: ${statusLabelHindi(order.status)}। `;
+  if(d.due>0.01) text += `इस ऑर्डर का ${numHi(d.due)} रुपये बकाया है। `;
+  else text += `इस ऑर्डर का पूरा पेमेंट मिल गया है। `;
+  if(order.due_date) text += `डिलीवरी डेट ${fmtDate(order.due_date)} है। `;
+  speak(text);
+}
+async function updateOrderStatus(id, status){
+  const order = DB.orders.find(o=>o.id===id);
+  await sb.from('mp_orders').update({status}).eq('id', id);
+  toast('Status update ho gaya');
+  if(order && (status==='ready' || status==='delivered')){
+    if(confirm('Vendor ko WhatsApp status update bhejna hai?')){
+      const v = DB.vendors.find(x=>x.id===order.vendor_id);
+      const phone = v && v.mobile ? v.mobile.replace(/\D/g,'') : '';
+      const text = `Mahabir Printers\nOrder ${order.order_no} (${itemsForOrder(order.id).map(i=>i.item_description).join(', ')}) ab "${statusLabel(status)}" hai.`;
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank');
+    }
+  }
+  await loadAll();
+}
+
+/* ---- Dynamic line items in order modal ---- */
+function itemRowHTML(it, idx){
+  return `<div class="item-row">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;">Item ${idx+1}</span>
+      <button type="button" class="icon-btn" onclick="removeItemRow(this)" style="color:var(--stamp);">✕ Remove</button>
+    </div>
+    <div class="field" style="margin-bottom:8px;"><input class="ii-desc" value="${esc(it.item_description||'')}" placeholder="Item naam (e.g. Visiting Cards)"></div>
+    <div class="field" style="margin-bottom:8px;"><input class="ii-specs" value="${esc(it.specs||'')}" placeholder="Specs (size, paper, finishing)"></div>
+    <div class="field-row">
+      <div class="field"><input type="number" class="ii-qty" value="${it.quantity||1}" placeholder="Qty" oninput="recalcOrderTotal()"></div>
+      <div class="field"><input type="number" class="ii-rate" value="${it.rate||0}" placeholder="Rate/unit" oninput="recalcOrderTotal()"></div>
+    </div>
+  </div>`;
+}
+function renderItemRows(items){ return items.map((it,idx)=>itemRowHTML(it,idx)).join(''); }
+function addItemRow(){
+  const container = document.getElementById('itemRows');
+  const idx = container.querySelectorAll('.item-row').length;
+  container.insertAdjacentHTML('beforeend', itemRowHTML({},idx));
+  recalcOrderTotal();
+}
+function removeItemRow(btn){
+  const container = document.getElementById('itemRows');
+  if(container.querySelectorAll('.item-row').length<=1){ toast('Kam se kam ek item zaroori hai'); return; }
+  btn.closest('.item-row').remove();
+  recalcOrderTotal();
+}
+function recalcOrderTotal(){
+  let total=0;
+  document.querySelectorAll('#itemRows .item-row').forEach(row=>{
+    const qty=Number(row.querySelector('.ii-qty').value)||0;
+    const rate=Number(row.querySelector('.ii-rate').value)||0;
+    total+=qty*rate;
+  });
+  const totalEl = document.getElementById('f_total');
+  if(totalEl) totalEl.value = total.toFixed(2);
+}
+
+function openOrderModal(id){
+  const order = id ? DB.orders.find(o=>o.id===id) : null;
+  const items = order ? itemsForOrder(order.id) : [];
+  const itemsToRender = items.length ? items : [{}];
+  const vendorOptions = DB.vendors.map(v=>`<option value="${v.id}" ${order&&order.vendor_id===v.id?'selected':''}>${esc(v.name)}</option>`).join('');
+  document.getElementById('modalBody').innerHTML = `
+    <h3>${order?'Edit Order':'New Order'}</h3>
+    <div class="field"><label>Vendor</label><select id="f_vendor"><option value="">— Select vendor —</option>${vendorOptions}</select></div>
+    <div class="field"><label>Items</label></div>
+    <div id="itemRows">${renderItemRows(itemsToRender)}</div>
+    <button type="button" class="btn btn-ghost" style="margin-bottom:14px;width:100%;" onclick="addItemRow()">+ Add Another Item</button>
+    <div class="field"><label>Total Amount</label><input type="number" id="f_total" value="${order?order.total_amount:0}" readonly style="background:var(--paper-alt);font-weight:700;"></div>
+    <div class="field-row">
+      <div class="field"><label>Order Date</label><input type="date" id="f_odate" value="${order?order.order_date:todayStr()}"></div>
+      <div class="field"><label>Due Date</label><input type="date" id="f_ddate" value="${order&&order.due_date?order.due_date:''}"></div>
+    </div>
+    <div class="field"><label>Notes</label><input id="f_notes" value="${esc(order?order.notes:'')}"></div>
+    <div class="field">
+      <label>Design Proof Photo (optional)</label>
+      ${order&&order.proof_url?`<div style="margin-bottom:8px;"><img src="${esc(order.proof_url)}" style="max-width:100%;border-radius:8px;border:1px solid var(--border);"><br><button type="button" class="icon-btn" style="color:var(--stamp);margin-top:6px;" onclick="removeOrderProof('${order.id}')">✕ Remove Photo</button></div>`:''}
+      <input type="file" id="f_proof" accept="image/*">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-stamp" onclick="saveOrder('${order?order.id:''}')">${order?'Save Changes':'Create Order'}</button>
+    </div>
+  `;
+  openModal();
+  recalcOrderTotal();
+}
+async function saveOrder(id){
+  const vendor_id = document.getElementById('f_vendor').value || null;
+  const itemRows = [...document.querySelectorAll('#itemRows .item-row')].map(row=>({
+    item_description: row.querySelector('.ii-desc').value.trim(),
+    specs: row.querySelector('.ii-specs').value.trim(),
+    quantity: Number(row.querySelector('.ii-qty').value)||0,
+    rate: Number(row.querySelector('.ii-rate').value)||0,
+  })).filter(it=>it.item_description);
+  if(!itemRows.length){ toast('Kam se kam ek item ka naam daalein'); return; }
+  itemRows.forEach(it=>it.amount = it.quantity*it.rate);
+  const total = itemRows.reduce((s,it)=>s+it.amount,0);
+  const headerPayload = {
+    vendor_id,
+    item_description: itemRows.map(it=>it.item_description).join(', '),
+    specs: itemRows[0].specs || null,
+    quantity: itemRows.length===1?itemRows[0].quantity:null,
+    rate: itemRows.length===1?itemRows[0].rate:null,
+    total_amount: total,
+    order_date: document.getElementById('f_odate').value || todayStr(),
+    due_date: document.getElementById('f_ddate').value || null,
+    notes: document.getElementById('f_notes').value.trim(),
+  };
+  let orderId = id;
+  if(id){
+    await sb.from('mp_orders').update(headerPayload).eq('id', id);
+    await sb.from('mp_order_items').delete().eq('order_id', id);
+  } else {
+    const {data, error} = await sb.from('mp_orders').insert(headerPayload).select().single();
+    if(error){ toast('Error: '+error.message); return; }
+    orderId = data.id;
+  }
+  const itemsPayload = itemRows.map((it,idx)=>({order_id: orderId, item_description: it.item_description, specs: it.specs, quantity: it.quantity, rate: it.rate, amount: it.amount, sort_order: idx}));
+  await sb.from('mp_order_items').insert(itemsPayload);
+  const proofFile = document.getElementById('f_proof')?.files[0];
+  if(proofFile){
+    try{
+      const ext = proofFile.name.split('.').pop();
+      const path = `${orderId}-${Date.now()}.${ext}`;
+      const { error: upErr } = await sb.storage.from('order-proofs').upload(path, proofFile, {upsert:true});
+      if(upErr) throw upErr;
+      const { data: pub } = sb.storage.from('order-proofs').getPublicUrl(path);
+      await sb.from('mp_orders').update({proof_url: pub.publicUrl}).eq('id', orderId);
+    }catch(e){
+      toast('Photo upload nahi ho payi — storage bucket check karein');
+    }
+  }
+  closeModal(); toast(id?'Order update ho gaya':'Naya order ban gaya'); await loadAll();
+}
+async function removeOrderProof(orderId){
+  if(!confirm('Photo remove karna hai?')) return;
+  await sb.from('mp_orders').update({proof_url:null}).eq('id', orderId);
+  toast('Photo remove ho gayi'); await loadAll(); openOrderModal(orderId);
+}
+async function deleteOrder(id){
+  const order = DB.orders.find(o=>o.id===id);
+  const inv = invoiceForOrder(id);
+  let warn = `Order ${order?order.order_no:''} delete karna hai? Iske items permanently chala jayenge.`;
+  warn += inv ? ` Iska invoice (${inv.invoice_no}) bhi saath me delete ho jayega.` : '';
+  if(!confirm(warn)) return;
+  const {error} = await sb.from('mp_orders').delete().eq('id', id);
+  if(error){ toast('Error: '+error.message); return; }
+  await loadAll(); toast('Order delete ho gaya');
+}
+
+/* ================= INVOICES ================= */
+function renderInvoices(){
+  const search = (document.getElementById('invSearch').value||'').toLowerCase();
+  let rows = DB.invoices.filter(inv=>{
+    const order = DB.orders.find(o=>o.id===inv.order_id);
+    const vname = order ? vendorName(order.vendor_id) : '';
+    return !search || (inv.invoice_no+vname).toLowerCase().includes(search);
+  });
+  document.getElementById('invoicesTable').innerHTML = rows.length ? rows.map(inv=>{
+    const order = DB.orders.find(o=>o.id===inv.order_id);
+    const paid = paidForInvoice(inv.id);
+    const due = Number(inv.total_amount)-paid;
+    return `<tr>
+      <td data-label="Invoice No" class="mono">${inv.invoice_no}</td>
+      <td data-label="Vendor">${order?esc(vendorName(order.vendor_id)):'—'}</td>
+      <td data-label="Order" class="mono">${order?order.order_no:'—'}</td>
+      <td data-label="GST">${inv.is_gst?'GST':'Non-GST'}</td>
+      <td data-label="Total" class="mono">${rupee(inv.total_amount)}</td>
+      <td data-label="Paid" class="mono">${rupee(paid)}</td>
+      <td data-label="Due"><span class="due-pill ${due<=0?'zero':'pos'} mono">${rupee(due)}</span></td>
+      <td class="no-label">
+        <button class="icon-btn" onclick="printInvoice('${inv.id}')">View / Print</button>
+        <button class="icon-btn" onclick="shareInvoiceWhatsApp('${inv.id}')">WhatsApp</button>
+        <button class="icon-btn" style="color:var(--stamp);" onclick="deleteInvoice('${inv.id}')">Delete</button>
+      </td>
+    </tr>`;
+  }).join('') : '<tr><td class="empty-row">Koi invoice nahi</td></tr>';
+}
+function makeInvoiceFromOrder(orderId){
+  const order = DB.orders.find(o=>o.id===orderId);
+  if(!order) return;
+  document.getElementById('modalBody').innerHTML = `
+    <h3>Generate Invoice — ${order.order_no}</h3>
+    <div class="field"><label>Invoice Type</label>
+      <select id="f_isgst" onchange="document.getElementById('gstRow').style.display=this.value==='true'?'block':'none'; calcInvTotal();">
+        <option value="false">Simple (Non-GST)</option>
+        <option value="true">GST Invoice</option>
+      </select>
+    </div>
+    <div id="gstRow" style="display:none;">
+      <div class="field"><label>GST Number</label><input id="f_gstnum" placeholder="GSTIN"></div>
+    </div>
+    <div class="field"><label>Subtotal</label><input type="number" id="f_subtotal" value="${order.total_amount}" oninput="calcInvTotal()"></div>
+    <div class="field"><label>Discount (amount)</label><input type="number" id="f_discount" value="0" oninput="calcInvTotal()"></div>
+    <div class="field"><label>GST Amount (if applicable)</label><input type="number" id="f_gstamt" value="0" oninput="calcInvTotal()"></div>
+    <div class="field"><label>Total Amount</label><input type="number" id="f_invtotal" value="${order.total_amount}" readonly style="background:var(--paper-alt);font-weight:700;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-stamp" onclick="createInvoice('${order.id}')">Generate Invoice</button>
+    </div>
+  `;
+  openModal();
+}
+function calcInvTotal(){
+  const isGst = document.getElementById('f_isgst').value==='true';
+  const sub = Number(document.getElementById('f_subtotal').value)||0;
+  const discount = Number(document.getElementById('f_discount').value)||0;
+  const gst = isGst ? (Number(document.getElementById('f_gstamt').value)||0) : 0;
+  document.getElementById('f_invtotal').value = (sub-discount+gst).toFixed(2);
+}
+async function createInvoice(orderId){
+  const isGst = document.getElementById('f_isgst').value==='true';
+  const payload = {
+    order_id: orderId,
+    is_gst: isGst,
+    gst_number: isGst ? document.getElementById('f_gstnum').value.trim() : null,
+    subtotal: Number(document.getElementById('f_subtotal').value)||0,
+    discount_amount: Number(document.getElementById('f_discount').value)||0,
+    gst_amount: isGst ? (Number(document.getElementById('f_gstamt').value)||0) : 0,
+    total_amount: Number(document.getElementById('f_invtotal').value)||0,
+    invoice_date: todayStr(),
+  };
+  const {data, error} = await sb.from('mp_invoices').insert(payload).select().single();
+  if(error){ toast('Error: '+error.message); return; }
+  await sb.from('mp_payments').update({invoice_id: data.id}).eq('order_id', orderId).is('invoice_id', null);
+  closeModal();
+  await loadAll();
+  toast('Invoice ban gaya: '+data.invoice_no);
+  printInvoice(data.id);
+}
+async function deleteInvoice(id){
+  const inv = DB.invoices.find(i=>i.id===id);
+  const paid = paidForInvoice(id);
+  let warn = `Invoice ${inv?inv.invoice_no:''} delete karna hai?`;
+  warn += paid>0 ? ` Isse linked ${rupee(paid)} ki payment history bhi saath me delete ho jayegi.` : '';
+  if(!confirm(warn)) return;
+  const {error} = await sb.from('mp_invoices').delete().eq('id', id);
+  if(error){ toast('Error: '+error.message); return; }
+  await loadAll(); toast('Invoice delete ho gaya');
+}
+function printInvoice(invId){
+  const inv = DB.invoices.find(i=>i.id===invId);
+  if(!inv) return;
+  const order = DB.orders.find(o=>o.id===inv.order_id);
+  const vendor = order ? DB.vendors.find(v=>v.id===order.vendor_id) : null;
+  const items = order ? itemsForOrder(order.id) : [];
+  const paid = paidForInvoice(inv.id);
+  const due = Number(inv.total_amount)-paid;
+  document.getElementById('printArea').innerHTML = `
+    <div class="invoice-sheet">
+      <div class="invoice-head">
+        <div>
+          <h2>Mahabir Printers</h2>
+          <div class="addr">Konia Satti, Varanasi, Uttar Pradesh<br>${inv.is_gst && inv.gst_number ? 'GSTIN: '+esc(inv.gst_number) : ''}</div>
+        </div>
+        <div class="stamp-box">${inv.is_gst?'GST INVOICE':'INVOICE'}<br>${inv.invoice_no}</div>
+      </div>
+      <div class="invoice-meta">
+        <div>Bill To:<br><strong>${vendor?esc(vendor.name):'—'}</strong><br>${vendor?esc(vendor.mobile||''):''}</div>
+        <div style="text-align:right;">Invoice Date: <span class="mono">${fmtDate(inv.invoice_date)}</span><br>Order No: <span class="mono">${order?order.order_no:'—'}</span></div>
+      </div>
+      <table class="inv-table">
+        <thead><tr><th>Item</th><th>Specs</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
+        <tbody>${items.length?items.map(it=>`<tr><td>${esc(it.item_description)}</td><td>${esc(it.specs||'—')}</td><td>${it.quantity}</td><td>${rupee(it.rate)}</td><td>${rupee(it.amount)}</td></tr>`).join(''):'<tr><td colspan="5">—</td></tr>'}</tbody>
+      </table>
+      <div class="inv-totals">
+        <div><span>Subtotal</span><span class="mono">${rupee(inv.subtotal)}</span></div>
+        ${inv.discount_amount>0 ? `<div><span>Discount</span><span class="mono">- ${rupee(inv.discount_amount)}</span></div>` : ''}
+        ${inv.is_gst ? `<div><span>GST</span><span class="mono">${rupee(inv.gst_amount)}</span></div>` : ''}
+        <div class="grand"><span>Total</span><span class="mono">${rupee(inv.total_amount)}</span></div>
+        <div><span>Paid</span><span class="mono">${rupee(paid)}</span></div>
+        <div><span>Due</span><span class="mono">${rupee(due)}</span></div>
+      </div>
+      <div class="inv-footer">Mahabir Printers — Konia Satti, Varanasi · Thank you for your business</div>
+    </div>
+    <div class="no-print" style="text-align:center;margin-top:16px;">
+      <button class="btn btn-stamp" onclick="window.print()">🖨 Print / Save PDF</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('printArea').style.display='none';document.body.style.overflow='auto';">Close</button>
+    </div>
+  `;
+  document.getElementById('printArea').style.display='block';
+  document.body.style.overflow='hidden';
+}
+function printJobCard(orderId){
+  const order = DB.orders.find(o=>o.id===orderId);
+  if(!order) return;
+  const items = itemsForOrder(orderId);
+  document.getElementById('printArea').innerHTML = `
+    <div class="invoice-sheet">
+      <div class="invoice-head">
+        <div><h2>Mahabir Printers</h2><div class="addr">Konia Satti, Varanasi — Workshop Job Card</div></div>
+        <div class="stamp-box">JOB CARD<br>${order.order_no}</div>
+      </div>
+      <div class="invoice-meta">
+        <div>Vendor:<br><strong>${esc(vendorName(order.vendor_id))}</strong></div>
+        <div style="text-align:right;">Order Date: <span class="mono">${fmtDate(order.order_date)}</span><br>Due Date: <span class="mono">${order.due_date?fmtDate(order.due_date):'—'}</span></div>
+      </div>
+      <table class="inv-table"><thead><tr><th>Item</th><th>Specs</th><th>Qty</th></tr></thead>
+      <tbody>${items.length?items.map(it=>`<tr><td>${esc(it.item_description)}</td><td>${esc(it.specs||'—')}</td><td>${it.quantity}</td></tr>`).join(''):'<tr><td colspan="3">—</td></tr>'}</tbody></table>
+      ${order.notes?`<p style="font-size:13px;color:var(--muted);"><strong>Notes:</strong> ${esc(order.notes)}</p>`:''}
+      <div class="inv-footer">Workshop use only — price details yahan nahi dikhaye gaye</div>
+    </div>
+    <div class="no-print" style="text-align:center;margin-top:16px;">
+      <button class="btn btn-stamp" onclick="window.print()">🖨 Print</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('printArea').style.display='none';document.body.style.overflow='auto';">Close</button>
+    </div>
+  `;
+  document.getElementById('printArea').style.display='block';
+  document.body.style.overflow='hidden';
+}
+function shareInvoiceWhatsApp(invId){
+  const inv = DB.invoices.find(i=>i.id===invId);
+  const order = DB.orders.find(o=>o.id===inv.order_id);
+  const vendor = order ? DB.vendors.find(v=>v.id===order.vendor_id) : null;
+  const paid = paidForInvoice(inv.id);
+  const due = Number(inv.total_amount)-paid;
+  const text = `Mahabir Printers\nInvoice: ${inv.invoice_no}\nItems: ${order?itemsForOrder(order.id).map(i=>i.item_description).join(', '):''}\nTotal: ${rupee(inv.total_amount)}\nPaid: ${rupee(paid)}\nDue: ${rupee(due)}\nDate: ${fmtDate(inv.invoice_date)}`;
+  const phone = vendor && vendor.mobile ? vendor.mobile.replace(/\D/g,'') : '';
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank');
+}
+
+/* ================= PAYMENTS ================= */
+function renderPayments(){
+  document.getElementById('paymentsTable').innerHTML = DB.payments.length ? DB.payments.map(p=>{
+    const order = DB.orders.find(o=>o.id===p.order_id) || (p.invoice_id ? DB.orders.find(o=>o.id===(DB.invoices.find(i=>i.id===p.invoice_id)||{}).order_id) : null);
+    return `<tr>
+      <td data-label="Date">${fmtDate(p.payment_date)}</td>
+      <td data-label="Order" class="mono">${order?order.order_no:'—'}</td>
+      <td data-label="Vendor">${order?esc(vendorName(order.vendor_id)):'—'}</td>
+      <td data-label="Type">${p.invoice_id?'Invoice':'Advance'}</td>
+      <td data-label="Mode" style="text-transform:uppercase;font-size:11.5px;font-weight:700;">${p.mode}</td>
+      <td data-label="Amount" class="mono">${rupee(p.amount)}</td>
+      <td class="no-label"><button class="icon-btn" onclick="deletePayment('${p.id}')">Delete</button></td>
+    </tr>`;
+  }).join('') : '<tr><td class="empty-row">Koi payment nahi</td></tr>';
+}
+function openPaymentModal(){
+  const payable = DB.orders.filter(o=>o.status!=='cancelled').map(o=>({o,...dueForOrder(o)})).filter(x=>x.due>0.01);
+  document.getElementById('modalBody').innerHTML = `
+    <h3>Record Payment</h3>
+    <div class="field"><label>Order</label>
+      <select id="p_order" onchange="fillPayDue()">
+        <option value="">— Select order —</option>
+        ${payable.map(x=>`<option value="${x.o.id}" data-due="${x.due}">${x.o.order_no} — ${esc(vendorName(x.o.vendor_id))} (${x.invoice?'Due':'Advance, Due'}: ${rupee(x.due)})</option>`).join('')}
+      </select>
+    </div>
+    <div class="field"><label>Amount</label>
+      <div style="display:flex;gap:8px;">
+        <input type="number" id="p_amount" placeholder="0" style="flex:1;">
+        <button type="button" class="icon-btn" style="font-size:18px;" onclick="startVoiceFill('p_amount', true)">🎤</button>
+      </div>
+    </div>
+    <div class="field"><label>Mode</label>
+      <select id="p_mode"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank Transfer</option></select>
+    </div>
+    <div class="field"><label>Date</label><input type="date" id="p_date" value="${todayStr()}"></div>
+    <div class="field"><label>Notes</label><input id="p_notes" placeholder="Optional"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-stamp" onclick="savePayment()">Save Payment</button>
+    </div>
+  `;
+  openModal();
+}
+function fillPayDue(){
+  const sel = document.getElementById('p_order');
+  const due = sel.selectedOptions[0]?.dataset.due;
+  if(due) document.getElementById('p_amount').value = Number(due).toFixed(2);
+}
+async function savePayment(){
+  const orderId = document.getElementById('p_order').value;
+  const amount = Number(document.getElementById('p_amount').value);
+  if(!orderId || !amount){ toast('Order aur amount daalein'); return; }
+  const inv = invoiceForOrder(orderId);
+  await sb.from('mp_payments').insert({
+    order_id: orderId, invoice_id: inv?inv.id:null, amount,
+    mode: document.getElementById('p_mode').value,
+    payment_date: document.getElementById('p_date').value || todayStr(),
+    notes: document.getElementById('p_notes').value.trim(),
+  });
+  closeModal(); await loadAll(); toast('Payment record ho gaya');
+}
+async function deletePayment(id){
+  if(!confirm('Ye payment delete karna hai?')) return;
+  await sb.from('mp_payments').delete().eq('id', id);
+  await loadAll(); toast('Payment delete ho gaya');
+}
+
+/* ================= VENDORS ================= */
+function renderVendors(){
+  const search = (document.getElementById('vendorSearch').value||'').toLowerCase();
+  let rows = DB.vendors.filter(v=>!search || v.name.toLowerCase().includes(search));
+  document.getElementById('vendorsTable').innerHTML = rows.length ? rows.map(v=>`
+    <tr>
+      <td data-label="Name">${esc(v.name)}</td>
+      <td data-label="Mobile">${esc(v.mobile||'—')}</td>
+      <td data-label="Address">${esc(v.address||'—')}</td>
+      <td class="no-label"><button class="icon-btn" onclick="openVendorModal('${v.id}')">Edit</button> <button class="icon-btn" onclick="switchTab('ledger');document.getElementById('ledgerVendorSelect').value='${v.id}';renderLedger();">Ledger</button> <button class="icon-btn" style="color:var(--stamp);" onclick="deleteVendor('${v.id}')">Delete</button></td>
+    </tr>
+  `).join('') : '<tr><td class="empty-row">Koi vendor nahi</td></tr>';
+}
+function openVendorModal(id){
+  const v = id ? DB.vendors.find(x=>x.id===id) : null;
+  document.getElementById('modalBody').innerHTML = `
+    <h3>${v?'Edit Vendor':'Add Vendor'}</h3>
+    <div class="field"><label>Name</label><input id="v_name" value="${esc(v?v.name:'')}"></div>
+    <div class="field"><label>Mobile</label><input id="v_mobile" value="${esc(v?v.mobile:'')}"></div>
+    <div class="field"><label>Address</label><textarea id="v_address" rows="2">${esc(v?v.address:'')}</textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-stamp" onclick="saveVendor('${v?v.id:''}')">Save</button>
+    </div>
+  `;
+  openModal();
+}
+async function saveVendor(id){
+  const payload = { name: document.getElementById('v_name').value.trim(), mobile: document.getElementById('v_mobile').value.trim(), address: document.getElementById('v_address').value.trim() };
+  if(!payload.name){ toast('Naam daalein'); return; }
+  if(id){ await sb.from('mp_vendors').update(payload).eq('id', id); } else { await sb.from('mp_vendors').insert(payload); }
+  closeModal(); await loadAll(); toast('Vendor save ho gaya');
+}
+async function deleteVendor(id){
+  const v = DB.vendors.find(x=>x.id===id);
+  const orderCount = DB.orders.filter(o=>o.vendor_id===id).length;
+  const warn = orderCount>0
+    ? `${esc(v?v.name:'')} ke ${orderCount} order(s) hain. Vendor delete karne par orders rahenge par unka vendor link hat jayega. Pakka delete karna hai?`
+    : `${esc(v?v.name:'')} ko delete karna hai? Yeh wapas nahi ho sakta.`;
+  if(!confirm(warn)) return;
+  const {error} = await sb.from('mp_vendors').delete().eq('id', id);
+  if(error){ toast('Error: '+error.message); return; }
+  await loadAll(); toast('Vendor delete ho gaya');
+}
+
+/* ================= LEDGER ================= */
+function fillLedgerVendorSelect(){
+  const sel = document.getElementById('ledgerVendorSelect');
+  if(!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— Sabhi vendors (due summary) —</option>' + DB.vendors.map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join('');
+  sel.value = cur;
+}
+function renderLedger(){
+  const sel = document.getElementById('ledgerVendorSelect');
+  const vid = sel ? sel.value : '';
+  const container = document.getElementById('ledgerContent');
+  if(!container) return;
+  if(!vid){
+    const rows = getVendorDuesSorted();
+    container.innerHTML = `<section class="block"><table><thead><tr><th>Vendor</th><th>Total Business</th><th>Paid</th><th>Due</th><th></th></tr></thead><tbody>
+      ${rows.length?rows.map(r=>`<tr>
+        <td data-label="Vendor">${esc(r.v.name)}</td>
+        <td data-label="Business" class="mono">${rupee(r.totalBusiness)}</td>
+        <td data-label="Paid" class="mono">${rupee(r.totalPaid)}</td>
+        <td data-label="Due"><span class="due-pill ${r.due<=0.01?'zero':'pos'} mono">${rupee(r.due)}</span></td>
+        <td class="no-label"><button class="icon-btn" onclick="document.getElementById('ledgerVendorSelect').value='${r.v.id}';renderLedger();">View</button>${r.due>0.01?` <button class="icon-btn" onclick="shareReminderWhatsApp('${r.v.id}')">WhatsApp</button>`:''}</td>
+      </tr>`).join(''):'<tr><td class="empty-row">Koi vendor business nahi mila</td></tr>'}
+    </tbody></table></section>`;
+  } else {
+    const v = DB.vendors.find(x=>x.id===vid);
+    if(!v){ container.innerHTML=''; return; }
+    const orders = DB.orders.filter(o=>o.vendor_id===vid && o.status!=='cancelled');
+    let totalBusiness=0, totalPaid=0;
+    orders.forEach(o=>{ const d=dueForOrder(o); totalBusiness+=d.total; totalPaid+=d.paid; });
+    const due = totalBusiness-totalPaid;
+    let events = [];
+    orders.forEach(o=>{
+      events.push({date:o.order_date, label:`Order ${o.order_no} created (${itemsSummary(o.id)})`, amount:o.total_amount, sign:''});
+      const inv = invoiceForOrder(o.id);
+      if(inv) events.push({date:inv.invoice_date, label:`Invoice ${inv.invoice_no} generated`, amount:inv.total_amount, sign:''});
+    });
+    DB.payments.filter(p=>{ const o=DB.orders.find(x=>x.id===p.order_id); return o&&o.vendor_id===vid; }).forEach(p=>{
+      events.push({date:p.payment_date, label:`Payment received (${p.mode.toUpperCase()})`, amount:p.amount, sign:'+ '});
+    });
+    events.sort((a,b)=> new Date(a.date)-new Date(b.date));
+    container.innerHTML = `
+      <div class="stat-grid" style="margin-bottom:16px;">
+        <div class="stat-card ink-accent"><div class="label">Total Business</div><div class="value mono">${rupee(totalBusiness)}</div></div>
+        <div class="stat-card good-accent"><div class="label">Total Paid</div><div class="value mono">${rupee(totalPaid)}</div></div>
+        <div class="stat-card stamp-accent"><div class="label">Total Due</div><div class="value mono">${rupee(due)}</div></div>
+      </div>
+      ${due>0.01?`<button class="btn btn-stamp" style="margin-bottom:14px;" onclick="shareReminderWhatsApp('${vid}')">📲 Send Due Reminder to ${esc(v.name)}</button> <button class="btn btn-outline" style="margin-bottom:14px;" onclick="speakVendorDue('${vid}')">🔊 Sunaiye</button>`:''}
+      <section class="block"><div class="block-head"><h3>Transaction History — ${esc(v.name)}</h3></div>
+      <table><tbody>
+        ${events.length?events.map(e=>`<tr>
+          <td data-label="Date">${fmtDate(e.date)}</td>
+          <td data-label="Event" class="no-label">${e.label}</td>
+          <td data-label="Amount" class="mono">${e.sign}${rupee(e.amount)}</td>
+        </tr>`).join(''):'<tr><td class="empty-row">Koi transaction nahi</td></tr>'}
+      </tbody></table></section>
+    `;
+  }
+}
+function speakVendorDue(vendorId){
+  const v = DB.vendors.find(x=>x.id===vendorId);
+  if(!v) return;
+  const orders = DB.orders.filter(o=>o.vendor_id===vendorId && o.status!=='cancelled');
+  let totalBusiness=0, totalPaid=0;
+  orders.forEach(o=>{ const d=dueForOrder(o); totalBusiness+=d.total; totalPaid+=d.paid; });
+  const due = totalBusiness-totalPaid;
+  let text = `${v.name} के साथ कुल बिज़नेस ${numHi(totalBusiness)} रुपये का हुआ है। `;
+  text += `अब तक ${numHi(totalPaid)} रुपये मिल गए हैं। `;
+  text += due>0.01 ? `इनका बकाया ${numHi(due)} रुपये है।` : `इनका कोई पेमेंट बकाया नहीं है।`;
+  speak(text);
+}
+function shareReminderWhatsApp(vendorId){
+  const v = DB.vendors.find(x=>x.id===vendorId);
+  if(!v) return;
+  const orders = DB.orders.filter(o=>o.vendor_id===vendorId && o.status!=='cancelled');
+  let due=0; orders.forEach(o=>{due+=dueForOrder(o).due;});
+  const text = `नमस्ते ${v.name} जी 🙏\n\nMahabir Printers (Konia Satti, Varanasi) ki taraf se ek vinamra yaad dilana chahte hain.\n\nAapka pending payment: ₹${Math.round(due).toLocaleString('en-IN')}\n\nKripya apni suvidha anusar jald se jald bhugtan kar dein. Koi bhi sawal ho to humein bataiye, hum madad ke liye taiyar hain.\n\nAapke saath business karke khushi hoti hai. Dhanyavaad! 🙏`;
+  const phone = v.mobile?v.mobile.replace(/\D/g,''):'';
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`,'_blank');
+}
+function openReminderCenter(){
+  const rows = getVendorDuesSorted().filter(r=>r.due>0.01);
+  document.getElementById('modalBody').innerHTML = `
+    <h3>📋 Due Reminder Center</h3>
+    <div style="max-height:60vh;overflow-y:auto;">
+      ${rows.length?rows.map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
+        <div><strong>${esc(r.v.name)}</strong><br><span class="mono" style="color:var(--stamp);">${rupee(r.due)}</span></div>
+        <div style="display:flex;gap:6px;">
+          <button class="icon-btn" onclick="speakVendorDue('${r.v.id}')">🔊</button>
+          <button class="btn btn-stamp" style="padding:8px 14px;" onclick="shareReminderWhatsApp('${r.v.id}')">WhatsApp</button>
+        </div>
+      </div>`).join('') : '<p style="color:var(--muted);">Koi due pending nahi 🎉</p>'}
+    </div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Close</button></div>
+  `;
+  openModal();
+}
+
+/* ================= MATERIALS ================= */
+function renderMaterials(){
+  document.getElementById('materialsTable').innerHTML = DB.materials.length ? DB.materials.map(m=>{
+    const order = m.order_id ? DB.orders.find(o=>o.id===m.order_id) : null;
+    return `<tr>
+      <td data-label="Date">${fmtDate(m.purchase_date)}</td>
+      <td data-label="Item">${esc(m.item_name)}</td>
+      <td data-label="Supplier">${esc(m.supplier_name||'—')}</td>
+      <td data-label="Linked Order" class="mono">${order?order.order_no:'—'}</td>
+      <td data-label="Amount" class="mono">${rupee(m.amount)}</td>
+      <td class="no-label"><button class="icon-btn" onclick="deleteMaterial('${m.id}')">Delete</button></td>
+    </tr>`;
+  }).join('') : '<tr><td class="empty-row">Koi material purchase nahi</td></tr>';
+}
+function openMaterialModal(){
+  document.getElementById('modalBody').innerHTML = `
+    <h3>Add Material Purchase</h3>
+    <div class="field"><label>Item Name</label>
+      <div style="display:flex;gap:8px;">
+        <input id="m_item" placeholder="e.g. Paper, Ink, Plates" style="flex:1;">
+        <button type="button" class="icon-btn" style="font-size:18px;" onclick="startVoiceFill('m_item', false)">🎤</button>
+      </div>
+    </div>
+    <div class="field"><label>Supplier</label><input id="m_supplier"></div>
+    <div class="field"><label>Amount</label>
+      <div style="display:flex;gap:8px;">
+        <input type="number" id="m_amount" style="flex:1;">
+        <button type="button" class="icon-btn" style="font-size:18px;" onclick="startVoiceFill('m_amount', true)">🎤</button>
+      </div>
+    </div>
+    <div class="field"><label>Date</label><input type="date" id="m_date" value="${todayStr()}"></div>
+    <div class="field"><label>Link to Order (optional, for profit tracking)</label>
+      <select id="m_order"><option value="">— None —</option>
+        ${DB.orders.map(o=>`<option value="${o.id}">${o.order_no} — ${itemsSummary(o.id)}</option>`).join('')}
+      </select>
+    </div>
+    <div class="field"><label>Add to Stock (optional)</label>
+      <select id="m_stockitem"><option value="">— None —</option>${DB.stockItems.map(s=>`<option value="${s.id}">${esc(s.item_name)} (current: ${s.current_qty} ${esc(s.unit||'')})</option>`).join('')}</select>
+    </div>
+    <div class="field"><label>Qty Added to Stock</label><input type="number" id="m_stockqty" value="0"></div>
+    <div class="field"><label>Notes</label><input id="m_notes"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-stamp" onclick="saveMaterial()">Save</button>
+    </div>
+  `;
+  openModal();
+}
+async function saveMaterial(){
+  const payload = {
+    item_name: document.getElementById('m_item').value.trim(),
+    supplier_name: document.getElementById('m_supplier').value.trim(),
+    amount: Number(document.getElementById('m_amount').value)||0,
+    purchase_date: document.getElementById('m_date').value || todayStr(),
+    order_id: document.getElementById('m_order').value || null,
+    notes: document.getElementById('m_notes').value.trim(),
+  };
+  if(!payload.item_name){ toast('Item name daalein'); return; }
+  await sb.from('mp_materials').insert(payload);
+  const stockId = document.getElementById('m_stockitem').value;
+  const stockQty = Number(document.getElementById('m_stockqty').value)||0;
+  if(stockId && stockQty>0){
+    const s = DB.stockItems.find(x=>x.id===stockId);
+    if(s) await sb.from('mp_stock_items').update({current_qty: Number(s.current_qty)+stockQty}).eq('id', stockId);
+  }
+  closeModal(); await loadAll(); toast('Material purchase record ho gaya');
+}
+async function deleteMaterial(id){
+  if(!confirm('Delete karna hai?')) return;
+  await sb.from('mp_materials').delete().eq('id', id);
+  await loadAll(); toast('Delete ho gaya');
+}
+
+/* ================= WORKERS ================= */
+function renderWorkers(){
+  document.getElementById('workersTable').innerHTML = DB.workers.length ? DB.workers.map(w=>`
+    <tr>
+      <td data-label="Name">${esc(w.name)}</td>
+      <td data-label="Mobile">${esc(w.mobile||'—')}</td>
+      <td data-label="Rate Type" style="text-transform:capitalize;">${w.rate_type}</td>
+      <td data-label="Rate" class="mono">${rupee(w.rate)}</td>
+      <td class="no-label"><button class="icon-btn" onclick="openWorkerModal('${w.id}')">Edit</button> <button class="icon-btn" style="color:var(--stamp);" onclick="deleteWorker('${w.id}')">Delete</button></td>
+    </tr>
+  `).join('') : '<tr><td class="empty-row">Koi worker add nahi hua</td></tr>';
+}
+function openWorkerModal(id){
+  const w = id ? DB.workers.find(x=>x.id===id) : null;
+  document.getElementById('modalBody').innerHTML = `
+    <h3>${w?'Edit Worker':'Add Worker'}</h3>
+    <div class="field"><label>Name</label><input id="w_name" value="${esc(w?w.name:'')}"></div>
+    <div class="field"><label>Mobile</label><input id="w_mobile" value="${esc(w?w.mobile:'')}"></div>
+    <div class="field-row">
+      <div class="field"><label>Rate Type</label>
+        <select id="w_ratetype"><option value="daily" ${w&&w.rate_type==='daily'?'selected':''}>Daily</option><option value="monthly" ${w&&w.rate_type==='monthly'?'selected':''}>Monthly</option></select>
+      </div>
+      <div class="field"><label>Rate</label><input type="number" id="w_rate" value="${w?w.rate:0}"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-stamp" onclick="saveWorker('${w?w.id:''}')">Save</button>
+    </div>
+  `;
+  openModal();
+}
+async function saveWorker(id){
+  const payload = { name: document.getElementById('w_name').value.trim(), mobile: document.getElementById('w_mobile').value.trim(), rate_type: document.getElementById('w_ratetype').value, rate: Number(document.getElementById('w_rate').value)||0 };
+  if(!payload.name){ toast('Naam daalein'); return; }
+  if(id){ await sb.from('mp_workers').update(payload).eq('id', id); } else { await sb.from('mp_workers').insert(payload); }
+  closeModal(); await loadAll(); toast('Worker save ho gaya');
+}
+async function deleteWorker(id){
+  const w = DB.workers.find(x=>x.id===id);
+  const payCount = DB.workerPayments.filter(p=>p.worker_id===id).length;
+  let warn = `${esc(w?w.name:'')} ko delete karna hai?`;
+  warn += payCount>0 ? ` Iske ${payCount} payment record bhi saath me delete ho jayenge.` : '';
+  if(!confirm(warn)) return;
+  const {error} = await sb.from('mp_workers').delete().eq('id', id);
+  if(error){ toast('Error: '+error.message); return; }
+  await loadAll(); toast('Worker delete ho gaya');
+}
+
+/* ================= WORKER PAYMENTS ================= */
+function renderWorkerPayments(){
+  document.getElementById('workerPayTable').innerHTML = DB.workerPayments.length ? DB.workerPayments.map(wp=>{
+    const order = wp.order_id ? DB.orders.find(o=>o.id===wp.order_id) : null;
+    return `<tr>
+      <td data-label="Date">${fmtDate(wp.payment_date)}</td>
+      <td data-label="Worker">${esc(workerName(wp.worker_id))}</td>
+      <td data-label="Type" style="text-transform:capitalize;">${wp.type.replace('_',' ')}</td>
+      <td data-label="Linked Order" class="mono">${order?order.order_no:'—'}</td>
+      <td data-label="Amount" class="mono">${rupee(wp.amount)}</td>
+      <td class="no-label"><button class="icon-btn" onclick="deleteWorkerPay('${wp.id}')">Delete</button></td>
+    </tr>`;
+  }).join('') : '<tr><td class="empty-row">Koi worker payment nahi</td></tr>';
+}
+function openWorkerPayModal(){
+  document.getElementById('modalBody').innerHTML = `
+    <h3>Pay Worker</h3>
+    <div class="field"><label>Worker</label>
+      <select id="wp_worker"><option value="">— Select worker —</option>${DB.workers.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('')}</select>
+    </div>
+    <div class="field"><label>Type</label>
+      <select id="wp_type"><option value="daily_wage">Daily Wage</option><option value="advance">Advance</option><option value="salary">Salary</option></select>
+    </div>
+    <div class="field"><label>Amount</label>
+      <div style="display:flex;gap:8px;">
+        <input type="number" id="wp_amount" style="flex:1;">
+        <button type="button" class="icon-btn" style="font-size:18px;" onclick="startVoiceFill('wp_amount', true)">🎤</button>
+      </div>
+    </div>
+    <div class="field"><label>Date</label><input type="date" id="wp_date" value="${todayStr()}"></div>
+    <div class="field"><label>Link to Order (optional, for profit tracking)</label>
+      <select id="wp_order"><option value="">— None —</option>${DB.orders.map(o=>`<option value="${o.id}">${o.order_no} — ${itemsSummary(o.id)}</option>`).join('')}</select>
+    </div>
+    <div class="field"><label>Notes</label><input id="wp_notes"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-stamp" onclick="saveWorkerPay()">Save</button>
+    </div>
+  `;
+  openModal();
+}
+async function saveWorkerPay(){
+  const workerId = document.getElementById('wp_worker').value;
+  const amount = Number(document.getElementById('wp_amount').value);
+  if(!workerId || !amount){ toast('Worker aur amount daalein'); return; }
+  await sb.from('mp_worker_payments').insert({
+    worker_id: workerId, amount, type: document.getElementById('wp_type').value,
+    payment_date: document.getElementById('wp_date').value || todayStr(),
+    order_id: document.getElementById('wp_order').value || null,
+    notes: document.getElementById('wp_notes').value.trim(),
+  });
+  closeModal(); await loadAll(); toast('Worker payment record ho gaya');
+}
+async function deleteWorkerPay(id){
+  if(!confirm('Delete karna hai?')) return;
+  await sb.from('mp_worker_payments').delete().eq('id', id);
+  await loadAll(); toast('Delete ho gaya');
+}
+
+/* ================= EXCEL EXPORT ================= */
+function exportToExcel(){
+  const wb = XLSX.utils.book_new();
+  const ordersSheet = DB.orders.map(o=>({OrderNo:o.order_no, Vendor:vendorName(o.vendor_id), Items:itemsForOrder(o.id).map(i=>i.item_description).join(', '), Total:o.total_amount, Status:statusLabel(o.status), OrderDate:o.order_date, DueDate:o.due_date||''}));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(ordersSheet), 'Orders');
+  const invSheet = DB.invoices.map(i=>({InvoiceNo:i.invoice_no, OrderNo:(DB.orders.find(o=>o.id===i.order_id)||{}).order_no||'', GST:i.is_gst?'Yes':'No', Total:i.total_amount, Paid:paidForInvoice(i.id), Date:i.invoice_date}));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(invSheet), 'Invoices');
+  const paySheet = DB.payments.map(p=>({Date:p.payment_date, OrderNo:(DB.orders.find(o=>o.id===p.order_id)||{}).order_no||'', Type:p.invoice_id?'Invoice':'Advance', Mode:p.mode, Amount:p.amount}));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(paySheet), 'Payments');
+  const matSheet = DB.materials.map(m=>({Date:m.purchase_date, Item:m.item_name, Supplier:m.supplier_name||'', Amount:m.amount, OrderNo:(DB.orders.find(o=>o.id===m.order_id)||{}).order_no||''}));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(matSheet), 'Materials');
+  const wpSheet = DB.workerPayments.map(w=>({Date:w.payment_date, Worker:workerName(w.worker_id), Type:w.type, Amount:w.amount, OrderNo:(DB.orders.find(o=>o.id===w.order_id)||{}).order_no||''}));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(wpSheet), 'Worker Payments');
+  XLSX.writeFile(wb, `Mahabir_Printers_${todayStr()}.xlsx`);
+  toast('Excel file download ho gayi');
+}
+
+/* ================= GLOBAL SEARCH ================= */
+function openGlobalSearch(){
+  document.getElementById('modalBody').innerHTML = `
+    <h3>🔍 Search Everything</h3>
+    <div class="field"><input id="gs_input" placeholder="Order no, vendor, item, invoice, worker..." oninput="renderGlobalSearch()"></div>
+    <div id="gsResults" style="max-height:50vh;overflow-y:auto;"></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">Close</button></div>
+  `;
+  openModal();
+  setTimeout(()=>{ const el=document.getElementById('gs_input'); if(el) el.focus(); }, 150);
+}
+function renderGlobalSearch(){
+  const q = (document.getElementById('gs_input').value||'').toLowerCase().trim();
+  const box = document.getElementById('gsResults');
+  if(!q){ box.innerHTML=''; return; }
+  let results = [];
+  DB.orders.forEach(o=>{
+    const hay = (o.order_no+' '+itemsForOrder(o.id).map(i=>i.item_description).join(' ')+' '+vendorName(o.vendor_id)).toLowerCase();
+    if(hay.includes(q)) results.push({type:'Order', label:`${o.order_no} — ${vendorName(o.vendor_id)}`, action:`switchTab('orders');closeModal();`});
+  });
+  DB.vendors.forEach(v=>{
+    if((v.name||'').toLowerCase().includes(q)) results.push({type:'Vendor', label:v.name, action:`switchTab('ledger');document.getElementById('ledgerVendorSelect').value='${v.id}';renderLedger();closeModal();`});
+  });
+  DB.invoices.forEach(inv=>{
+    if((inv.invoice_no||'').toLowerCase().includes(q)) results.push({type:'Invoice', label:inv.invoice_no, action:`switchTab('invoices');closeModal();`});
+  });
+  DB.materials.forEach(m=>{
+    if((m.item_name||'').toLowerCase().includes(q)) results.push({type:'Material', label:m.item_name, action:`switchTab('materials');closeModal();`});
+  });
+  DB.workers.forEach(w=>{
+    if((w.name||'').toLowerCase().includes(q)) results.push({type:'Worker', label:w.name, action:`switchTab('workers');closeModal();`});
+  });
+  box.innerHTML = results.length ? results.slice(0,30).map(r=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);">
+      <div><span style="font-size:10px;color:var(--muted);text-transform:uppercase;font-weight:700;">${r.type}</span><br>${esc(r.label)}</div>
+      <button class="icon-btn" onclick="${r.action}">Go →</button>
+    </div>`).join('') : '<p style="color:var(--muted);padding:10px 0;">Kuch nahi mila</p>';
+}
+
+/* ================= DATA BACKUP ================= */
+function downloadBackup(){
+  const backup = {
+    exported_at: new Date().toISOString(),
+    vendors: DB.vendors, workers: DB.workers, orders: DB.orders, order_items: DB.orderItems,
+    invoices: DB.invoices, payments: DB.payments, materials: DB.materials,
+    worker_payments: DB.workerPayments, stock_items: DB.stockItems,
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `Mahabir_Printers_Backup_${todayStr()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  toast('Backup download ho gaya');
+}
+
+/* ================= NOTIFICATIONS (best-effort: works when app is opened) ================= */
+function enableNotifications(){
+  if(!('Notification' in window)){ toast('Yeh browser notifications support nahi karta'); return; }
+  if(Notification.permission==='granted'){ localStorage.setItem('mp_notif_enabled','1'); toast('Reminders already ON hain'); checkAndNotify(true); return; }
+  Notification.requestPermission().then(perm=>{
+    if(perm==='granted'){ localStorage.setItem('mp_notif_enabled','1'); toast('Reminders ON ho gaye 🔔'); checkAndNotify(true); }
+    else toast('Permission nahi mili');
+  });
+}
+function checkAndNotify(force){
+  if(localStorage.getItem('mp_notif_enabled')!=='1') return;
+  if(!('Notification' in window) || Notification.permission!=='granted') return;
+  const oo = getOverdueOrders().length;
+  const oi = getOverduePaymentInvoices().length;
+  if(oo+oi===0){ if(force) toast('Abhi koi overdue item nahi hai 🎉'); return; }
+  const body = `${oo} order(s) due date paar, ${oi} invoice(s) ka payment 7+ din se pending.`;
+  const show = (reg)=>{ if(reg) reg.showNotification('Mahabir Printers — Reminder', {body, icon:'icon.svg'}); else new Notification('Mahabir Printers — Reminder', {body, icon:'icon.svg'}); };
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.getRegistration().then(reg=>show(reg)).catch(()=>show(null));
+  } else { show(null); }
+}
+
+/* ================= VOICE INPUT (fill fields by speaking) ================= */
+function startVoiceFill(fieldId, isAmount){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ toast('Yeh browser voice input support nahi karta'); return; }
+  const rec = new SR();
+  rec.lang = 'hi-IN';
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  toast('🎤 Boliye...');
+  rec.onresult = (e)=>{
+    const transcript = e.results[0][0].transcript;
+    const field = document.getElementById(fieldId);
+    if(!field) return;
+    if(isAmount){
+      const num = extractNumberFromHindi(transcript);
+      if(num!=null){ field.value = num; } else { toast('Amount samajh nahi aaya — boli gayi baat: "'+transcript+'"'); }
+    } else {
+      field.value = transcript;
+    }
+  };
+  rec.onerror = ()=>{ toast('Voice input me error aaya, dobara try karein'); };
+  rec.start();
+}
+function extractNumberFromHindi(text){
+  const digitMatch = text.replace(/,/g,'').match(/\d+(\.\d+)?/);
+  if(digitMatch) return parseFloat(digitMatch[0]);
+  const units = {'शून्य':0,'एक':1,'दो':2,'तीन':3,'चार':4,'पांच':5,'पाँच':5,'छह':6,'छः':6,'सात':7,'आठ':8,'नौ':9,
+    'दस':10,'ग्यारह':11,'बारह':12,'तेरह':13,'चौदह':14,'पंद्रह':15,'सोलह':16,'सत्रह':17,'अठारह':18,'उन्नीस':19,
+    'बीस':20,'तीस':30,'चालीस':40,'पचास':50,'साठ':60,'सत्तर':70,'अस्सी':80,'नब्बे':90};
+  const multipliers = {'सौ':100,'हज़ार':1000,'हजार':1000,'लाख':100000,'करोड़':10000000};
+  const words = text.replace(/रुपये|रुपए|रूपए/g,'').trim().split(/\s+/).filter(Boolean);
+  let total=0, current=0, found=false;
+  words.forEach(w=>{
+    if(units[w]!=null){ current += units[w]; found=true; }
+    else if(multipliers[w]){ current = (current||1)*multipliers[w]; total += current; current=0; found=true; }
+  });
+  total += current;
+  return found ? total : null;
+}
+
+/* ================= STOCK TRACKING ================= */
+function renderStock(){
+  document.getElementById('stockTable').innerHTML = DB.stockItems.length ? DB.stockItems.map(s=>{
+    const low = Number(s.current_qty) <= Number(s.low_threshold);
+    return `<tr>
+      <td data-label="Item">${esc(s.item_name)}</td>
+      <td data-label="Current Qty" class="mono">${s.current_qty} ${esc(s.unit||'')}</td>
+      <td data-label="Low Threshold" class="mono">${s.low_threshold} ${esc(s.unit||'')}</td>
+      <td data-label="Status">${low?`<span class="badge ready">Low Stock</span>`:`<span class="badge delivered">OK</span>`}</td>
+      <td class="no-label"><button class="icon-btn" onclick="openStockModal('${s.id}')">Edit</button> <button class="icon-btn" style="color:var(--stamp);" onclick="deleteStockItem('${s.id}')">Delete</button></td>
+    </tr>`;
+  }).join('') : '<tr><td class="empty-row">Koi item track nahi ho raha</td></tr>';
+}
+function openStockModal(id){
+  const s = id ? DB.stockItems.find(x=>x.id===id) : null;
+  document.getElementById('modalBody').innerHTML = `
+    <h3>${s?'Edit Stock Item':'Track New Item'}</h3>
+    <div class="field"><label>Item Name</label><input id="s_item" value="${esc(s?s.item_name:'')}" placeholder="e.g. A4 Paper Ream"></div>
+    <div class="field-row">
+      <div class="field"><label>Current Qty</label><input type="number" id="s_qty" value="${s?s.current_qty:0}"></div>
+      <div class="field"><label>Unit</label><input id="s_unit" value="${esc(s?s.unit:'pcs')}" placeholder="pcs / kg / ream"></div>
+    </div>
+    <div class="field"><label>Low Stock Alert Below</label><input type="number" id="s_threshold" value="${s?s.low_threshold:0}"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-stamp" onclick="saveStockItem('${s?s.id:''}')">Save</button>
+    </div>
+  `;
+  openModal();
+}
+async function saveStockItem(id){
+  const payload = {
+    item_name: document.getElementById('s_item').value.trim(),
+    current_qty: Number(document.getElementById('s_qty').value)||0,
+    unit: document.getElementById('s_unit').value.trim() || 'pcs',
+    low_threshold: Number(document.getElementById('s_threshold').value)||0,
+  };
+  if(!payload.item_name){ toast('Item name daalein'); return; }
+  if(id){ await sb.from('mp_stock_items').update(payload).eq('id', id); } else { await sb.from('mp_stock_items').insert(payload); }
+  closeModal(); await loadAll(); toast('Stock item save ho gaya');
+}
+async function deleteStockItem(id){
+  if(!confirm('Delete karna hai?')) return;
+  await sb.from('mp_stock_items').delete().eq('id', id);
+  await loadAll(); toast('Delete ho gaya');
+}
+
+/* ================= REPORTS ================= */
+function getAllMonthsAvailable(){
+  const set = new Set();
+  [...DB.payments.map(p=>p.payment_date), ...DB.materials.map(m=>m.purchase_date), ...DB.workerPayments.map(w=>w.payment_date), ...DB.invoices.map(i=>i.invoice_date), ...DB.orders.map(o=>o.order_date)]
+    .forEach(d=>{ if(d) set.add(d.slice(0,7)); });
+  set.add(todayStr().slice(0,7));
+  return [...set].sort().reverse();
+}
+function monthLabel(ym){
+  const [y,m] = ym.split('-');
+  return new Date(Number(y), Number(m)-1, 1).toLocaleDateString('en-IN',{month:'short', year:'numeric'});
+}
+function computeReportForMonth(ym){
+  const income = DB.payments.filter(p=>p.payment_date && p.payment_date.startsWith(ym)).reduce((s,p)=>s+Number(p.amount),0);
+  const matExp = DB.materials.filter(m=>m.purchase_date && m.purchase_date.startsWith(ym)).reduce((s,m)=>s+Number(m.amount),0);
+  const workExp = DB.workerPayments.filter(w=>w.payment_date && w.payment_date.startsWith(ym)).reduce((s,w)=>s+Number(w.amount),0);
+  const gst = DB.invoices.filter(i=>i.invoice_date && i.invoice_date.startsWith(ym) && i.is_gst).reduce((s,i)=>s+Number(i.gst_amount),0);
+  const gstInvoices = DB.invoices.filter(i=>i.invoice_date && i.invoice_date.startsWith(ym) && i.is_gst);
+  const ordersCreated = DB.orders.filter(o=>o.order_date && o.order_date.startsWith(ym)).length;
+  return { ym, income, expense: matExp+workExp, net: income-(matExp+workExp), gst, gstInvoices, ordersCreated };
+}
+function currentFYStartYear(){ const d=new Date(); return (d.getMonth()+1)>=4 ? d.getFullYear() : d.getFullYear()-1; }
+function getFYMonths(fyStartYear){
+  const months=[];
+  for(let m=4;m<=12;m++) months.push(fyStartYear+'-'+String(m).padStart(2,'0'));
+  for(let m=1;m<=3;m++) months.push((fyStartYear+1)+'-'+String(m).padStart(2,'0'));
+  return months;
+}
+function fillReportSelectors(){
+  const monthSel = document.getElementById('reportMonth');
+  const fySel = document.getElementById('reportFY');
+  if(!monthSel || !fySel) return;
+  const curMonth = monthSel.value;
+  monthSel.innerHTML = getAllMonthsAvailable().map(ym=>`<option value="${ym}">${monthLabel(ym)}</option>`).join('');
+  if(curMonth) monthSel.value = curMonth;
+  const curFY = currentFYStartYear();
+  const curFYVal = fySel.value;
+  fySel.innerHTML = [curFY, curFY-1, curFY-2].map(y=>`<option value="${y}">FY ${y}-${String(y+1).slice(2)}</option>`).join('');
+  if(curFYVal) fySel.value = curFYVal;
+}
+function renderReports(){
+  const mode = document.getElementById('reportMode')?.value || 'month';
+  document.getElementById('reportMonth').style.display = mode==='month' ? 'inline-block' : 'none';
+  document.getElementById('reportFY').style.display = mode==='fy' ? 'inline-block' : 'none';
+  const box = document.getElementById('reportContent');
+  if(!box) return;
+  if(mode==='month'){
+    const ym = document.getElementById('reportMonth').value || getAllMonthsAvailable()[0];
+    const r = computeReportForMonth(ym);
+    box.innerHTML = `
+      <div class="stat-grid" style="margin-bottom:18px;">
+        <div class="stat-card good-accent"><div class="label">Income</div><div class="value mono">${rupee(r.income)}</div></div>
+        <div class="stat-card ink-accent"><div class="label">Expense</div><div class="value mono">${rupee(r.expense)}</div></div>
+        <div class="stat-card"><div class="label">Net</div><div class="value mono">${rupee(r.net)}</div></div>
+        <div class="stat-card stamp-accent"><div class="label">GST Collected</div><div class="value mono">${rupee(r.gst)}</div></div>
+      </div>
+      <section class="block"><div class="block-head"><h3>GST Invoices — ${monthLabel(ym)}</h3></div>
+      <table><tbody>
+        ${r.gstInvoices.length?r.gstInvoices.map(i=>`<tr><td data-label="Invoice" class="mono">${i.invoice_no}</td><td data-label="GSTIN" class="no-label">${esc(i.gst_number||'—')}</td><td data-label="GST Amount" class="mono">${rupee(i.gst_amount)}</td></tr>`).join(''):'<tr><td class="empty-row">Is mahine koi GST invoice nahi</td></tr>'}
+      </tbody></table></section>
+    `;
+  } else {
+    const fy = Number(document.getElementById('reportFY').value || currentFYStartYear());
+    const months = getFYMonths(fy);
+    const rows = months.map(computeReportForMonth);
+    const totals = rows.reduce((acc,r)=>({income:acc.income+r.income, expense:acc.expense+r.expense, net:acc.net+r.net, gst:acc.gst+r.gst}), {income:0,expense:0,net:0,gst:0});
+    box.innerHTML = `
+      <div class="stat-grid" style="margin-bottom:18px;">
+        <div class="stat-card good-accent"><div class="label">FY Income</div><div class="value mono">${rupee(totals.income)}</div></div>
+        <div class="stat-card ink-accent"><div class="label">FY Expense</div><div class="value mono">${rupee(totals.expense)}</div></div>
+        <div class="stat-card"><div class="label">FY Net</div><div class="value mono">${rupee(totals.net)}</div></div>
+        <div class="stat-card stamp-accent"><div class="label">FY GST</div><div class="value mono">${rupee(totals.gst)}</div></div>
+      </div>
+      <section class="block"><table><thead><tr><th>Month</th><th>Income</th><th>Expense</th><th>Net</th><th>GST</th></tr></thead><tbody>
+        ${rows.map(r=>`<tr><td data-label="Month">${monthLabel(r.ym)}</td><td data-label="Income" class="mono">${rupee(r.income)}</td><td data-label="Expense" class="mono">${rupee(r.expense)}</td><td data-label="Net" class="mono">${rupee(r.net)}</td><td data-label="GST" class="mono">${rupee(r.gst)}</td></tr>`).join('')}
+      </tbody></table></section>
+    `;
+  }
+}
+function exportReportExcel(){
+  const mode = document.getElementById('reportMode')?.value || 'month';
+  const wb = XLSX.utils.book_new();
+  if(mode==='month'){
+    const ym = document.getElementById('reportMonth').value;
+    const r = computeReportForMonth(ym);
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([{Month:monthLabel(ym), Income:r.income, Expense:r.expense, Net:r.net, GST:r.gst, OrdersCreated:r.ordersCreated}]), 'Summary');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(r.gstInvoices.map(i=>({Invoice:i.invoice_no, GSTIN:i.gst_number||'', Amount:i.gst_amount, Date:i.invoice_date}))), 'GST Invoices');
+    XLSX.writeFile(wb, `Mahabir_Printers_Report_${ym}.xlsx`);
+  } else {
+    const fy = Number(document.getElementById('reportFY').value || currentFYStartYear());
+    const rows = getFYMonths(fy).map(computeReportForMonth).map(r=>({Month:monthLabel(r.ym), Income:r.income, Expense:r.expense, Net:r.net, GST:r.gst}));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), `FY ${fy}-${String(fy+1).slice(2)}`);
+    XLSX.writeFile(wb, `Mahabir_Printers_FY${fy}-${String(fy+1).slice(2)}.xlsx`);
+  }
+  toast('Report Excel download ho gayi');
+}
+
+/* ================= MODAL CTRL ================= */
+function openModal(){ document.getElementById('modalBackdrop').classList.add('show'); }
+function closeModal(){ document.getElementById('modalBackdrop').classList.remove('show'); }
+document.getElementById('modalBackdrop').addEventListener('click', e=>{ if(e.target.id==='modalBackdrop') closeModal(); });
+
+/* ================= PWA SERVICE WORKER ================= */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
+</script>
+</body>
+</html>
